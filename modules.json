@@ -2,10 +2,18 @@
   "schemaVersion": 1,
   "modules": [
     {
+      "id": "gxr_azj2_port_diagnostics",
+      "name": "Galaxy XR AZJ2 port diagnostics",
+      "author": "booinspace",
+      "description": "SM-I610 AZJ2. Action exports only selected stock camera/compositor files for AZJ2 port review. No runtime changes. Uninstall after export. Installs enabled with GXR Manager local4.",
+      "updateJson": "https://raw.githubusercontent.com/booinspace/galaxyxr-modules/main/updates/gxr_azj2_port_diagnostics.json",
+      "experimental": false
+    },
+    {
       "id": "gxr_framebuffer10",
       "name": "Galaxy XR Framebuffer10 (AZJ2) (auto)",
       "author": "4uva4ek; AZJ2 port by booinspace",
-      "description": "SM-I610 AZJ2. 10-bit SDR colour output with locally generated shader fixes. AZJ2 only; installs disabled. Apply and remove through one GXR Soft restart. No HDR and no vendor binaries bundled.",
+      "description": "SM-I610 AZJ2. 10-bit SDR colour output with locally generated shader fixes. AZJ2 only; installs enabled with GXR Manager local4. Apply and remove through one GXR Soft restart. No HDR and no vendor binaries bundled.",
       "updateJson": "https://raw.githubusercontent.com/booinspace/galaxyxr-modules/main/updates/gxr_framebuffer10.json",
       "experimental": false
     },
@@ -13,7 +21,7 @@
       "id": "gxr_mic_gain_azj2",
       "name": "Galaxy XR mic gain boost (AZJ2)",
       "author": "BreadDoesStuff; AZJ2 port by booinspace",
-      "description": "SM-I610 AZJ2. Action opens live mic gain settings with a 10-second record/playback test. 0\u201340 mixer steps, global or Virtual Desktop only. Installs disabled; AZJ2 only. High gain can clip.",
+      "description": "SM-I610 AZJ2. Action opens live mic gain settings with a 10-second record/playback test. 0\u201340 mixer steps, global or Virtual Desktop only. Installs enabled with GXR Manager local4; AZJ2 only. High gain can clip.",
       "updateJson": "https://raw.githubusercontent.com/booinspace/galaxyxr-modules/main/updates/gxr_mic_gain_azj2.json",
       "experimental": false
     },
@@ -21,7 +29,7 @@
       "id": "gxr_mvhevc_eye_fix",
       "name": "Galaxy XR MV-HEVC Eye Fix (AZJ2)",
       "author": "AngelDark92; AZJ2 lifecycle port by booinspace",
-      "description": "SM-I610 AZJ2. Corrects left-primary MV-HEVC eye order in Gallery XR. Generates reviewed library copies locally; no firmware binary is bundled. Installs disabled. Enable and Action; reopen Gallery. Right-primary videos are unsupported.",
+      "description": "SM-I610 AZJ2. Corrects left-primary MV-HEVC eye order in Gallery XR. Generates reviewed library copies locally; no firmware binary is bundled. Installs enabled with GXR Manager local4. Use Action; reopen Gallery. Right-primary videos are unsupported.",
       "updateJson": "https://raw.githubusercontent.com/booinspace/galaxyxr-modules/main/updates/gxr_mvhevc_eye_fix.json",
       "experimental": false
     },
@@ -29,7 +37,7 @@
       "id": "gxr_no_lowlight_azj2",
       "name": "Galaxy XR no low-light toast (AZJ2)",
       "author": "BreadDoesStuff; AZJ2 port by booinspace",
-      "description": "SM-I610 AZJ2. Experimental disabled AZJ2 port. Read README.md for activation, side effects and recovery.",
+      "description": "SM-I610 AZJ2. Experimental AZJ2 port. Read README.md for activation, side effects and recovery. Installs enabled with GXR Manager local4.",
       "updateJson": "https://raw.githubusercontent.com/booinspace/galaxyxr-modules/main/updates/gxr_no_lowlight_azj2.json",
       "experimental": false
     },
@@ -37,7 +45,7 @@
       "id": "gxr_openxr_quality",
       "name": "Galaxy XR OpenXR QUALITY (AZJ2) (auto)",
       "author": "4uva4ek; AZJ2 port by booinspace",
-      "description": "SM-I610 AZJ2. Holds camera tracking QUALITY during visible OpenXR sessions. Session and critical thermal guards; installed disabled. Requires verified KernelSU late-load soft restart.",
+      "description": "SM-I610 AZJ2. Holds camera tracking QUALITY during visible OpenXR sessions. Session and critical thermal guards; installs enabled with GXR Manager local4. Requires verified KernelSU late-load soft restart.",
       "updateJson": "https://raw.githubusercontent.com/booinspace/galaxyxr-modules/main/updates/gxr_openxr_quality.json",
       "experimental": false
     },
@@ -45,7 +53,7 @@
       "id": "gxr_passthrough_azj2",
       "name": "Galaxy XR passthrough anywhere (AZJ2)",
       "author": "BreadDoesStuff; AZJ2 port by booinspace",
-      "description": "SM-I610 AZJ2. Experimental disabled AZJ2 port. Read README.md for activation, side effects and recovery.",
+      "description": "SM-I610 AZJ2. Experimental AZJ2 port. Read README.md for activation, side effects and recovery. Installs enabled with GXR Manager local4.",
       "updateJson": "https://raw.githubusercontent.com/booinspace/galaxyxr-modules/main/updates/gxr_passthrough_azj2.json",
       "experimental": false
     },
@@ -53,7 +61,7 @@
       "id": "gxr_questlhsync",
       "name": "QuestLHSync Lighthouse alignment (AZJ2)",
       "author": "stearnsbq and CreoleVR; AZJ2 port by booinspace",
-      "description": "SM-I610 AZJ2. Factory-calibrated Lighthouse alignment for SteamVR/Virtual Desktop. AZJ2 only. Does not provide native Android XR controller input. Installs disabled; enable and Action to start.",
+      "description": "SM-I610 AZJ2. Factory-calibrated Lighthouse alignment for SteamVR/Virtual Desktop. AZJ2 only. Does not provide native Android XR controller input. Installs enabled with GXR Manager local4; use Action to start.",
       "updateJson": "https://raw.githubusercontent.com/booinspace/galaxyxr-modules/main/updates/gxr_questlhsync.json",
       "experimental": false
     },
@@ -61,7 +69,7 @@
       "id": "gxr_root_ft_azj2",
       "name": "Galaxy XR root face tracking (AZJ2)",
       "author": "compdoge; AZJ2 port by booinspace",
-      "description": "SM-I610 AZJ2. Read-only vendor probes relay per-eye gaze, pupils, face and tongue to VRCFT-ALVR-UE. Exact AZJ2 only. Installs disabled. Configure a PC IPv4 address in Action before starting.",
+      "description": "SM-I610 AZJ2. Read-only vendor probes relay per-eye gaze, pupils, face and tongue to VRCFT-ALVR-UE. Exact AZJ2 only. Installs enabled with GXR Manager local4. Configure a PC IPv4 address in Action before starting.",
       "updateJson": "https://raw.githubusercontent.com/booinspace/galaxyxr-modules/main/updates/gxr_root_ft_azj2.json",
       "experimental": false
     },
@@ -69,31 +77,39 @@
       "id": "gxr_saved_workspaces",
       "name": "Galaxy XR Saved Workspaces (AZJ2)",
       "author": "booinspace",
-      "description": "SM-I610 AZJ2. Experimental native Recents workspaces: facing-relative app layouts, smooth Follow me with head roll, sizes, rotations, curves and pins. Requires Window Controls 0.1.70+. Installs disabled; read README.md.",
+      "description": "SM-I610 AZJ2. Experimental native Recents workspaces: facing-relative app layouts, smooth Follow me with head roll, sizes, rotations, curves and pins. Requires Window Controls 0.1.70+. Installs enabled with GXR Manager local4; read README.md.",
       "updateJson": "https://raw.githubusercontent.com/booinspace/galaxyxr-modules/main/updates/gxr_saved_workspaces.json",
+      "experimental": false
+    },
+    {
+      "id": "gxr_systemui_optimization_azj2",
+      "name": "Galaxy XR SystemUI Optimization (AZJ2) (auto)",
+      "author": "4uva4ek; AZJ2 port by booinspace",
+      "description": "SM-I610 AZJ2. Experimental AZJ2 duplicate-wait, selected-depth and hidden-panel churn fixes in private SystemUI memory. Activation, coexistence and performance untested on AZJ2. Installs enabled with GXR Manager local4; Action reports status and recovery.",
+      "updateJson": "https://raw.githubusercontent.com/booinspace/galaxyxr-modules/main/updates/gxr_systemui_optimization_azj2.json",
       "experimental": false
     },
     {
       "id": "gxr_wear_dim_azj2",
       "name": "Galaxy XR wear-aware display blanking (AZJ2)",
       "author": "booinspace",
-      "description": "SM-I610 AZJ2. Turns the panel off after 60 seconds without eyes while worn; polls every 16 ms while blanked to restore on eye return. Keeps stock removal sleep. Enable then Action; no Soft restart needed.",
+      "description": "SM-I610 AZJ2. Turns the panel off after 60 seconds without eyes while worn; polls every 16 ms while blanked to restore on eye return. Keeps stock removal sleep. Use Action; no Soft restart needed. Installs enabled with GXR Manager local4.",
       "updateJson": "https://raw.githubusercontent.com/booinspace/galaxyxr-modules/main/updates/gxr_wear_dim_azj2.json",
       "experimental": false
     },
     {
       "id": "gxr_wifi_adb",
       "name": "Wi-Fi ADB",
-      "author": "4uva4ek",
-      "description": "SM-I610 AZJ2. Automatically start authenticated ADB TCP on port 5555. Installs disabled.",
+      "author": "4uva4ek; AZJ2 packaging by booinspace",
+      "description": "SM-I610 AZJ2. Automatically start authenticated ADB TCP on port 5555. Installs enabled with GXR Manager local4.",
       "updateJson": "https://raw.githubusercontent.com/booinspace/galaxyxr-modules/main/updates/gxr_wifi_adb.json",
       "experimental": false
     },
     {
       "id": "gxr_window_curvature",
       "name": "Galaxy XR Window Controls",
-      "author": "BlueScorpioVR; AZJ2 port by booinspace",
-      "description": "SM-I610 AZJ2. AZJ2 startup experiment: no fixed SystemUI age or Borderless delay; readiness, identity and quarantine checks retained. Window controls with opt-in immersive app pins, 50 Home pins, 10x movement distance, aligned grab and resize boundaries, Action settings, curvature, borderless, rotation sliders and opt-in wrist-grab rotation. Built-in recovery and coordinated restart resume. Keep separate window modules off. Installs disabled.",
+      "author": "booinspace",
+      "description": "SM-I610 AZJ2. AZJ2 startup experiment: no fixed SystemUI age or Borderless delay; readiness, identity and quarantine checks retained. Window controls with Home passthrough blending, opt-in immersive app pins, 50 Home pins, 10x movement distance, aligned grab and resize boundaries, Action settings, curvature, borderless, rotation sliders and opt-in wrist-grab rotation. Built-in recovery and coordinated restart resume. Keep separate window modules off. Installs enabled with GXR Manager local4.",
       "updateJson": "https://raw.githubusercontent.com/booinspace/galaxyxr-modules/main/updates/gxr_window_curvature.json",
       "experimental": false
     }

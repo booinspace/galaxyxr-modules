@@ -1,7 +1,7 @@
 {
-  "version": "0.1.70-azj2-workspaces-host",
-  "versionCode": 171,
-  "zipUrl": "https://github.com/booinspace/galaxyxr-modules/releases/download/azj2-modules-2026.11.15/gxr-window-curvature-0.1.70-azj2-workspaces-host-disabled.zip",
-  "sha256": "20a63fbe20164e52c773bd4402e93af6f02c4864b33af2f705c1c606f6f6a741",
+  "version": "0.1.78-azj2-pill-hover",
+  "versionCode": 180,
+  "zipUrl": "https://github.com/booinspace/galaxyxr-modules/releases/download/azj2-modules-2026.11.30/gxr-window-curvature-0.1.78-azj2-pill-hover-enabled.zip",
+  "sha256": "b273e7c34888a99bc2fb74c138f10624bc76ab76f96dce492b756eca9e371a97",
   "changelog": "https://raw.githubusercontent.com/booinspace/galaxyxr-modules/main/README.md"
 }

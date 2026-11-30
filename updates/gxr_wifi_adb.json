@@ -1,7 +1,7 @@
 {
   "version": "1.0.2",
-  "versionCode": 10002,
-  "zipUrl": "https://github.com/booinspace/galaxyxr-modules/releases/download/azj2-modules-2026.11.15/gxr-wifi-adb-azj2-1.0.2-disabled.zip",
-  "sha256": "649de3f0a0b57948bc404e0a45aa10ea55abaffbf45c7fc4da4d4b3e938b4698",
+  "versionCode": 10003,
+  "zipUrl": "https://github.com/booinspace/galaxyxr-modules/releases/download/azj2-modules-2026.11.30/gxr-wifi-adb-azj2-1.0.2-enabled.zip",
+  "sha256": "67030c0d6d6562f06b51d4fca741b9d3fa9c8f6dc2582cd7261afd0e12889fe4",
   "changelog": "https://raw.githubusercontent.com/booinspace/galaxyxr-modules/main/README.md"
 }
