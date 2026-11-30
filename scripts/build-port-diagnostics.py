@@ -12,6 +12,6 @@ payload = {
     'disable': b'', 'skip_mount': b'',
     'install-info.txt': b'Read-only AZJ2 port helper. Enable, run Action once, then uninstall.\nExports only selected firmware files into a private ADB-readable temporary folder.\nNo calibration profile, camera images, credentials, or runtime settings are exported.\n',
 }
-output = ROOT/'releases/gxr-azj2-port-diagnostics-0.1.0-disabled.zip'
+output = ROOT/'releases/gxr-azj2-port-diagnostics-0.1.0-enabled.zip'
 package(output,payload)
 print(output)

@@ -2,7 +2,7 @@
 
 Experimental KernelSU GXR port of
 [BreadDoesStuff's passthrough module](https://github.com/BreadDoesStuff/galaxy-xr-modules/tree/93dcf733068d0f57d53b21b79f37b1f38f573e6f/modules/gxr-passthrough-anywhere).
-Targets SM-I610 on `I610UES3AZJ2`. Installs disabled. The user tested
+Targets SM-I610 on `I610UES3AZJ2`. Installs enabled with the updated KernelSU GXR Manager. The user tested
 passthrough on the AZJ2 headset and reports it working.
 
 The root daemon observes SystemUI's physical double-tap rejection in an

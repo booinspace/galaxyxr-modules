@@ -10,7 +10,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 BUILDER = runpy.run_path(str(ROOT / 'scripts/build-openxr-quality-azj2.py'))
-PACKAGE = ROOT / 'releases/gxr-openxr-quality-azj2-0.1.2-disabled.zip'
+PACKAGE = ROOT / 'releases/gxr-openxr-quality-azj2-0.1.2-enabled.zip'
 
 
 class PackageTest(unittest.TestCase):

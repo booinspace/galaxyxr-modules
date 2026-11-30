@@ -76,7 +76,7 @@ def main():
             payload["bin/build-info.json"] = (json.dumps(receipt, indent=2, sort_keys=True) + "\n").encode()
             version = next(line.split("=", 1)[1].split("-", 1)[0]
                            for line in payload["module.prop"].decode().splitlines() if line.startswith("version="))
-            output = args.output / f"gxr-{name}-azj2-{version}-disabled.zip"
+            output = args.output / f"gxr-{name}-azj2-{version}-enabled.zip"
             package(output, payload, timestamp=(2026, 11, 11, 0, 0, 0))
 
 

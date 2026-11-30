@@ -37,10 +37,10 @@ permissions. The pinned upstream native sources remain unchanged.
 2. On AZJ2, regain temporary root with DirtyFrag Autorun off. Check KernelSU
    GXR says **Working**. If 0.1.0 is installed, switch it off and uninstall it;
    keep it off if removal is pending. Install
-   `gxr-questlhsync-azj2-0.1.1-disabled.zip`. This is a new module identity,
-   rather than an update to 0.1.0, and it arrives disabled. Keep only the
+   `gxr-questlhsync-azj2-0.1.1-enabled.zip`. This is a new module identity,
+   rather than an update to 0.1.0; its checkbox is on after installation. Keep only the
    corrected module enabled. Do not enable the original AZF3 module alongside it.
-3. Enable this module and tap **Action**. Factory calibration is generated
+3. Tap **Action**. Factory calibration is generated
    privately on the headset; no manual map or calibration download is needed.
    Action reports service status and exports its log. A full Android restart
    is not required for this first start.

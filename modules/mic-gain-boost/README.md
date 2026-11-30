@@ -3,7 +3,7 @@
 KernelSU GXR port of
 [BreadDoesStuff's mic gain module](https://github.com/BreadDoesStuff/galaxy-xr-modules/tree/93dcf733068d0f57d53b21b79f37b1f38f573e6f/modules/gxr-mic-gain-boost),
 with an Action settings page by [booinspace](https://github.com/booinspace).
-Targets SM-I610 on `I610UES3AZJ2`; installs disabled.
+Targets SM-I610 on `I610UES3AZJ2`; installs enabled with the updated KernelSU GXR Manager.
 
 Version **0.2.0** adds a **0–40 step gain slider** and a **Virtual Desktop
 only** switch. Changes persist across reboots and are loaded within the
@@ -26,8 +26,8 @@ the helper validates the WAV header and length.
 1. Regain temporary root; confirm KernelSU GXR says **Working**. Keep
    DirtyFrag Autorun off.
 2. If an older mic module is running, switch it off and wait about 15 seconds
-   for restoration. Install `gxr-mic-gain-boost-azj2-0.2.3-disabled.zip`.
-3. Enable **Galaxy XR mic gain boost (AZJ2)** and tap **Action**. This starts
+   for restoration. Install `gxr-mic-gain-boost-azj2-0.2.3-enabled.zip`.
+3. Tap **Action** for **Galaxy XR mic gain boost (AZJ2)**. This starts
    the helper and opens its settings page.
 4. Adjust **Gain boost**, choose the recording scope and tap **Apply settings**.
    Compare a short recording at identical app settings before increasing gain.

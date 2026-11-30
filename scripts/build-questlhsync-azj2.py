@@ -61,7 +61,7 @@ def main():
                  'source':{str(p.relative_to(UPSTREAM)):hashlib.sha256(p.read_bytes()).hexdigest()
                            for p in sorted(UPSTREAM.rglob('*')) if p.is_file()}}
         payload['bin/build-info.json']=(json.dumps(receipt,indent=2,sort_keys=True)+'\n').encode()
-        package(args.output/'gxr-questlhsync-azj2-0.1.1-disabled.zip',payload,
+        package(args.output/'gxr-questlhsync-azj2-0.1.1-enabled.zip',payload,
                executables=['bin/'+binary for binary in builds])
 
 

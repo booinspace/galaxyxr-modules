@@ -1,4 +1,4 @@
-"""Check the unmodified upstream Wi-Fi ADB package against GXR's installer rules."""
+"""Check the upstream Wi-Fi ADB runtime and enabled GXR package metadata."""
 import hashlib
 from pathlib import Path
 import runpy
@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 
 class WifiAdbPackageTest(unittest.TestCase):
     def test_original_identity_and_complete_manifest(self):
-        path = ROOT / 'releases/gxr-wifi-adb-azj2-1.0.2-disabled.zip'
+        path = ROOT / 'releases/gxr-wifi-adb-azj2-1.0.2-enabled.zip'
         forbidden = runpy.run_path(str(ROOT / 'scripts/port-package.py'))['FORBIDDEN']
         with ZipFile(path) as archive:
             names = set(archive.namelist())
@@ -23,7 +23,8 @@ class WifiAdbPackageTest(unittest.TestCase):
             self.assertEqual(archive.read('skip_mount'), b'')
             props = archive.read('module.prop').decode().splitlines()
             self.assertIn('id=gxr_wifi_adb', props)
-            self.assertIn('author=4uva4ek', props)
+            self.assertIn('author=4uva4ek; AZJ2 packaging by booinspace', props)
+            self.assertIn('gxrInstallEnabled=1', props)
             self.assertIn('version=1.0.2', props)
             for name in names:
                 if name.endswith('.sh'):

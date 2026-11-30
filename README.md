@@ -8,18 +8,21 @@ These are module ZIPs installed after temporary root is active. The separate
 [Galaxy XR root project](https://github.com/booinspace/galaxyxr-root) supplies
 DirtyFrag, KernelSU GXR and root instructions.
 
-Download [Window Controls 0.1.70](https://github.com/booinspace/galaxyxr-modules/releases/download/azj2-modules-2026.11.15/gxr-window-curvature-0.1.70-azj2-workspaces-host-disabled.zip)
-and [Saved Workspaces 0.1.6](https://github.com/booinspace/galaxyxr-modules/releases/download/azj2-modules-2026.11.15/gxr-saved-workspaces-azj2-0.1.6-disabled.zip)
-from the [AZJ2 modules release](https://github.com/booinspace/galaxyxr-modules/releases/tag/azj2-modules-2026.11.15), alongside the other module ZIPs and PC companions.
-Verify downloads against [SHA256SUMS](https://github.com/booinspace/galaxyxr-modules/releases/download/azj2-modules-2026.11.15/SHA256SUMS).
+Download the 14 enabled ZIPs and matching Manager APK from the
+[30 November AZJ2 release](https://github.com/booinspace/galaxyxr-modules/releases/tag/azj2-modules-2026.11.30).
+Verify the ZIPs against its `SHA256SUMS`. The older KernelSU GXR Manager still
+installs these ZIPs, but leaves their checkboxes off. Install the Manager APK
+from that release to have new modules enabled after installation. Temporary
+root through DirtyFrag is still required after a full power cycle.
 Saved Workspaces adds native Recents layouts and smooth **Follow me**, including
 head roll for lying on your side. Switching Follow me off keeps the final position
 and angle. Both roll directions and stopping while tilted are confirmed on AZJ2;
 read the [install and workspace guide](modules/saved-workspaces/README.md).
 Built packages and checksums are published through GitHub Releases. This
 repository tracks source, documentation, tests and build scripts.
-Current source builds Window Controls 0.1.77 with synchronized grab rotation, Home passthrough blending,
-Follow me grab alignment and diagnostic log retention fixes.
+Current source builds Window Controls 0.1.78 with synchronized grab rotation,
+Home passthrough blending and a fully hidden caption pill until its top hover
+target is reached. Looking at window content leaves the pill hidden.
 
 Window Controls now includes **hand positional rotation**: grab a window to
 move it and turn your hand to rotate it in pitch, yaw and roll. Action opens
@@ -186,5 +189,9 @@ directory. Package-validation tests require those outputs: build the relevant
 module first, or download its ZIP from GitHub Releases into that directory.
 
 Use the combined window package for the supported curvature/borderless/rotation
-setup. Module ZIPs install disabled and verify their payload and firmware before attaching.
+setup. New locally built module ZIPs request an enabled checkbox through the
+updated KernelSU GXR Manager (`gxr-v1.0.16-azj2-local4`). Install that Manager
+first; older Manager builds still install these ZIPs disabled. A single Soft
+restart then starts the enabled modules. Firmware and payload checks remain in
+place, and a runtime failure can still switch its module off for recovery.
 A full reboot clears live in-process hooks; installed module files can remain.

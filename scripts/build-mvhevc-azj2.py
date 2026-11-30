@@ -9,4 +9,4 @@ payload['bin/source/build-mvhevc-azj2.py']=Path(__file__).read_bytes()
 payload['bin/source/port-package.py']=(ROOT/'scripts/port-package.py').read_bytes()
 payload['bin/source/gxr_build.py']=(ROOT/'scripts/gxr_build.py').read_bytes()
 package(
-    ROOT/'releases/gxr-mvhevc-eye-fix-azj2-0.1.0-disabled.zip',payload)
+    ROOT/'releases/gxr-mvhevc-eye-fix-azj2-0.1.0-enabled.zip',payload)

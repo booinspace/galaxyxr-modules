@@ -8,7 +8,7 @@ import sys
 import tempfile
 from zipfile import ZipFile
 
-from gxr_build import check_installer_entries, replace_exact as replace, resolve_tools, validate_package
+from gxr_build import check_installer_entries, package, replace_exact as replace, resolve_tools, validate_package
 
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = "https://github.com/BlueScorpioVR/galaxyxr-modules.git"
@@ -964,8 +964,8 @@ def integrate_passthrough_blend(module: Path) -> None:
     replace(agent, "quickSettings: quickSettings === null ? null : quickSettings.getDiagnostics(),",
             "quickSettings: quickSettings === null ? null : quickSettings.getDiagnostics(), "
             "passthroughBlend: passthroughBlend === null ? null : passthroughBlend.status(),")
-    replace(module / "module.prop", "version=0.1.71-azj2-grab-pose", "version=0.1.77-azj2-grab-sync")
-    replace(module / "module.prop", "versionCode=172", "versionCode=178")
+    replace(module / "module.prop", "version=0.1.71-azj2-grab-pose", "version=0.1.78-azj2-pill-hover")
+    replace(module / "module.prop", "versionCode=172", "versionCode=179")
     replace(module / "module.prop", "Window controls with opt-in immersive app pins",
             "Window controls with Home passthrough blending, opt-in immersive app pins")
 
@@ -1029,7 +1029,7 @@ def main() -> None:
         props = module / "module.prop"
         replace(props, "version=0.1.3-experimental", "version=0.1.6-azj2-experimental")
         replace(props, "versionCode=103", "versionCode=107")
-        replace(props, "author=BlueScorpioVR", "author=BlueScorpioVR; AZJ2 port by booinspace")
+        replace(props, "author=BlueScorpioVR", "author=booinspace")
         replace(props,
                 "updateJson=https://raw.githubusercontent.com/BlueScorpioVR/galaxyxr-modules/main/updates/window-curvature.json\n",
                 "")
@@ -1251,18 +1251,23 @@ def main() -> None:
                         "--java", str(args.java), "--ecj", str(args.ecj), "--r8", str(args.r8),
                         "--android-jar", str(args.android_jar), "--cache", str(args.cache),
                         "--output", str(args.output), "--no-update-feed"], cwd=work, check=True)
-        version = ("0.1.77-azj2-grab-sync" if args.workspaces_host else
+        version = ("0.1.78-azj2-pill-hover" if args.workspaces_host else
                    "0.1.68-azj2-quick-controls" if args.quick_settings_gesture else
                    "0.1.64-azj2-audio-mixer" if args.audio_mixer else
                    "0.1.63-azj2-no-age-test" if args.no_startup_age else
                    "0.1.62-azj2-startup-test" if args.no_borderless_delay else
                    "0.1.61-azj2-experimental" if args.integrated_rotation else
                    ("0.1.7" if args.integrated_borderless else "0.1.4" if args.stagger_borderless else "0.1.6") + "-azj2-experimental")
-        package = args.output / f"gxr-window-curvature-{version}-disabled.zip"
-        subprocess.run([sys.executable, "tools/check_window_curvature_package.py", str(package)],
+        built = args.output / f"gxr-window-curvature-{version}-disabled.zip"
+        subprocess.run([sys.executable, "tools/check_window_curvature_package.py", str(built)],
                        cwd=work, check=True)
-        validate_package(package, executables=("bin/frida-inject",))
-        print(package)
+        payload = validate_package(built, executables=("bin/frida-inject",))
+        enabled = args.output / f"gxr-window-curvature-{version}-enabled.zip"
+        package(enabled, {name: data for name, data in payload.items() if name != 'SHA256SUMS'},
+                executables=("bin/frida-inject",))
+        built.unlink()
+        built.with_suffix('.zip.sha256').unlink(missing_ok=True)
+        print(enabled)
 
 
 if __name__ == "__main__":

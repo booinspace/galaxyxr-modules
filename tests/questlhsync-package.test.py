@@ -4,7 +4,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 ROOT=Path(__file__).resolve().parents[1]
-p=ROOT/'releases/gxr-questlhsync-azj2-0.1.1-disabled.zip'
+p=ROOT/'releases/gxr-questlhsync-azj2-0.1.1-enabled.zip'
 with ZipFile(p) as z:
     names=z.namelist()
     assert len(names)==len(set(names))

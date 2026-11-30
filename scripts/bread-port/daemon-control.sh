@@ -11,6 +11,23 @@ allowed() { [ ! -f "$MODDIR/disable" ] && [ ! -f "$MODDIR/remove" ]; }
 start_time() { sed 's/.*) //' "/proc/$1/stat" 2>/dev/null | awk '{print $20}'; }
 identity() { printf '%s:%s:%s' "$BOOT" "$1" "$(start_time "$1")"; }
 owns() { [ -f "$STATE/module-path" ] && [ "$(cat "$STATE/module-path")" = "$MODDIR" ]; }
+running_owner() {
+  [ -d "$STATE" ] || return 1
+  tries=0
+  while [ "$tries" -lt 5 ]; do
+    if owns; then
+      supervisor=$(cat "$STATE/supervisor-pid" 2>/dev/null || true)
+      case "$supervisor" in ''|*[!0-9]*) ;; *)
+        [ "$(cat "$STATE/supervisor-id" 2>/dev/null)" = "$(identity "$supervisor")" ] &&
+          kill -0 "$supervisor" 2>/dev/null && return 0
+        ;;
+      esac
+    fi
+    sleep 1
+    tries=$((tries + 1))
+  done
+  return 1
+}
 child_live() {
   child=$(cat "$STATE/child-pid" 2>/dev/null || true)
   case "$child" in ''|*[!0-9]*) return 1 ;; esac
@@ -119,16 +136,17 @@ action)
   ;;
 run)
   allowed || exit 0
-  owns && exit 0
-  full_boot_cleanup || fail 'Stale runtime state; fully reboot before retrying'
-  stock || fail 'Previous restoration is unverified; fully reboot before retrying'
+  running_owner && exit 0
+  full_boot_cleanup || { running_owner && exit 0; fail 'Stale runtime state; fully reboot before retrying'; }
+  stock || { running_owner && exit 0; fail 'Previous restoration is unverified; fully reboot before retrying'; }
   [ "$(getprop ro.product.model)" = SM-I610 ] || fail 'Wrong device model'
   [ "$(getprop ro.build.fingerprint)" = 'samsung/xrvst2ue/xrvst2:14/UML2.260301.001/I610UES3AZJ2:user/release-keys' ] || fail 'Unsupported firmware'
-  [ "$(getprop sys.boot_completed)" = 1 ] || fail 'Wait until Android boot completes'
+  while allowed && [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 1; done
+  allowed || exit 0
   (cd "$MODDIR" && sha256sum -c SHA256SUMS) >/dev/null 2>&1 || fail 'Payload checksum mismatch'
   (cd / && sha256sum -c "$MODDIR/firmware.sha256") >/dev/null 2>&1 || fail 'Firmware checksum mismatch'
   [ -f "$MODDIR/config.conf" ] || cp "$MODDIR/config.default.conf" "$MODDIR/config.conf" || fail 'Cannot create runtime config'
-  mkdir "$STATE" 2>/dev/null || fail 'Another runtime or stale lock exists'
+  mkdir "$STATE" 2>/dev/null || { running_owner && exit 0; fail 'Another runtime or stale lock exists'; }
   chmod 700 "$STATE"
   printf '%s\n' "$MODDIR" > "$STATE/module-path"
   printf '%s\n' "$$" > "$STATE/supervisor-pid"
@@ -158,8 +176,14 @@ run)
   trap 'exit 1' INT TERM HUP
   touch "$STATE/pulse"
   printf '%s\n' "$BOOT" > "$MODDIR/session-open"
-  sysui_pid=$(pidof com.android.systemui)
-  case "$sysui_pid" in ''|*[!0-9]*) fail 'Expected one SystemUI process' ;; esac
+  while allowed; do
+    set -- $(pidof com.android.systemui)
+    [ "$#" -eq 1 ] && break
+    sleep 1
+  done
+  allowed || exit 0
+  sysui_pid=$1
+  case "$sysui_pid" in ''|*[!0-9]*) fail 'Invalid SystemUI process' ;; esac
   sysui_id=$(identity "$sysui_pid")
   : > "$MODDIR/daemon.log"
   CLASSPATH="$MODDIR/bin/helper.dex" GXR_PORT_STATE="$STATE" GXR_SYSUI_ID="$sysui_id" \

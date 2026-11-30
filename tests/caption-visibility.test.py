@@ -23,17 +23,17 @@ def main():
             import java.util.LinkedHashMap;
             import java.util.Map;
             public class View {
-                public static final int VISIBLE = 0, INVISIBLE = 4;
                 public final Map<Runnable, Long> queue = new LinkedHashMap<>();
-                public int visibility;
+                public float alpha = 0.8f;
                 public boolean owner, attached = true, failNext;
                 public boolean postDelayed(Runnable task, long delay) { queue.put(task, delay); return true; }
                 public boolean removeCallbacks(Runnable task) { queue.remove(task); return true; }
                 public boolean isAttachedToWindow() { return attached; }
-                public void setVisibility(int value) {
+                public float getAlpha() { return alpha; }
+                public void setAlpha(float value) {
                     if (!owner) throw new IllegalStateException("Expected wmshell.main");
                     if (failNext) { failNext = false; throw new IllegalStateException("retry restore"); }
-                    visibility = value;
+                    alpha = value;
                 }
                 public void flush() {
                     owner = true;
@@ -54,32 +54,32 @@ def main():
                     View view = new View();
                     CaptionVisibility caption = new CaptionVisibility(view);
                     caption.hide();
-                    check(view.visibility == View.VISIBLE);
+                    check(view.alpha == 0.8f);
                     view.flush();
-                    check(view.visibility == View.INVISIBLE && caption.getLastError() == null);
+                    check(view.alpha == 0f && caption.getLastError() == null);
                     caption.hover(false); view.flush();
-                    check(view.visibility == View.VISIBLE);
+                    check(view.alpha == 0.8f);
                     caption.hover(true);
                     check(view.queue.values().iterator().next() == 500L);
                     caption.hover(false); view.flush();
-                    check(view.visibility == View.VISIBLE && view.queue.isEmpty());
+                    check(view.alpha == 0.8f && view.queue.isEmpty());
                     caption.hover(true); view.flush();
-                    check(view.visibility == View.INVISIBLE);
+                    check(view.alpha == 0f);
                     caption.close();
                     check(!caption.isRestored());
                     view.failNext = true; view.flush();
                     check(!caption.isRestored() && caption.getLastError() != null);
                     caption.close(); view.flush();
-                    check(caption.isRestored() && view.visibility == View.VISIBLE);
+                    check(caption.isRestored() && view.alpha == 0.8f);
                     check(caption.getLastError() == null && caption.owns(view));
                     caption.hover(true); view.flush();
-                    check(view.visibility == View.VISIBLE);
+                    check(view.alpha == 0.8f);
                     View detached = new View();
                     CaptionVisibility old = new CaptionVisibility(detached);
                     old.hide(); detached.flush(); detached.attached = false;
                     old.close(); check(old.isRestored());
                     detached.attached = true; detached.flush();
-                    check(detached.visibility == View.VISIBLE);
+                    check(detached.alpha == 0.8f);
                     System.out.println("PASS: owner-thread hide/show, hover cancellation, restore acknowledgment and retry");
                 }
             }

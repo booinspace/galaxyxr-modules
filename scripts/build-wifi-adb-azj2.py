@@ -1,12 +1,11 @@
 """Package pinned upstream Wi-Fi ADB unchanged for the AZJ2 module collection."""
 import argparse
 from pathlib import Path
-import shutil
 import subprocess
 import sys
 import tempfile
 
-from gxr_build import export_source, validate_package, write_checksum
+from gxr_build import export_source, package, validate_package
 
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = 'https://github.com/4uva4ek/galaxyxr-modules.git'
@@ -43,11 +42,10 @@ def main():
         built = work / f'source/dist/wifi-adb/gxr-wifi-adb-{VERSION}-auto.zip'
         validate(built, module / 'module')
         args.output.mkdir(parents=True, exist_ok=True)
-        result = args.output / f'gxr-wifi-adb-azj2-{VERSION}-disabled.zip'
-        shutil.copyfile(built, result)
-        digest = write_checksum(result)
-        print(f'{result}: {result.stat().st_size} bytes SHA256 {digest}')
-        print('Upstream runtime and ZIP bytes unchanged; AZJ2 headset behavior untested.')
+        result = args.output / f'gxr-wifi-adb-azj2-{VERSION}-enabled.zip'
+        payload = validate_package(built)
+        package(result, {name: data for name, data in payload.items() if name != 'SHA256SUMS'})
+        print('Upstream runtime files unchanged; GXR install metadata updated. AZJ2 headset behavior untested.')
 
 
 if __name__ == '__main__':

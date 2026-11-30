@@ -22,8 +22,8 @@ apps and audio running; this is not a battery-saving system sleep mode.
 1. Confirm SM-I610 firmware `I610UES3AZJ2`, regain temporary root and check
    KernelSU GXR says **Working**. Keep DirtyFrag Autorun off.
 2. Switch the installed eye-dimming module off and wait about 15 seconds for
-   its cleanup. Install `gxr-wear-dim-azj2-0.2.0-disabled.zip` as an update.
-3. Enable **Galaxy XR wear-aware display blanking (AZJ2)** and tap **Action**.
+   its cleanup. Install `gxr-wear-dim-azj2-0.2.0-enabled.zip` as an update.
+3. Tap **Action** for **Galaxy XR wear-aware display blanking (AZJ2)**.
    Expect `RUNNING` and `PORT_READY`. No Soft restart is needed; keep the
    working Window Controls module installed.
 4. Remove the headset for three seconds, then put it back on to clear any

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class MicGainPackageTest(unittest.TestCase):
     def test_installable_tree_and_settings_manifest(self):
-        path = ROOT / "releases/gxr-mic-gain-boost-azj2-0.2.3-disabled.zip"
+        path = ROOT / "releases/gxr-mic-gain-boost-azj2-0.2.3-enabled.zip"
         with ZipFile(path) as archive:
             names = archive.namelist()
             self.assertEqual(len(names), len(set(names)))

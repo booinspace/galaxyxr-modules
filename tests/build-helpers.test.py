@@ -14,7 +14,7 @@ from gxr_build import export_source, package, replace_exact, validate_arm64, val
 
 class BuildHelpersTest(unittest.TestCase):
     def payload(self):
-        return {'module.prop': b'id=gxr_fixture\nversionCode=1\n',
+        return {'module.prop': b'id=gxr_fixture\nversionCode=1\ndescription=Installs disabled.\n',
                 **{name: b'#!/system/bin/sh\nexit 0\n' for name in ('action.sh', 'auto.sh', 'service.sh')},
                 'bin/native': b'fixture'}
 
@@ -33,7 +33,11 @@ class BuildHelpersTest(unittest.TestCase):
             self.assertEqual(original, path.read_bytes())
             self.assertEqual(path.with_suffix('.zip.sha256').read_text(),
                              f'{hashlib.sha256(original).hexdigest()}  module.zip\n')
-            self.assertEqual(validate_package(path, ('bin/native',))['disable'], b'')
+            payload = validate_package(path, ('bin/native',))
+            self.assertEqual(payload['disable'], b'')
+            self.assertIn(b'versionCode=2\n', payload['module.prop'])
+            self.assertIn(b'gxrInstallEnabled=1\n', payload['module.prop'])
+            self.assertIn(b'description=Installs enabled with GXR Manager local4.\n', payload['module.prop'])
 
     def test_reject_altered_archive(self):
         for case in ('duplicate', 'checksum', 'manifest', 'missing-manifest', 'duplicate-manifest', 'script-mode', 'native-mode', 'symlink'):

@@ -21,14 +21,14 @@ in encoded colour space. Start with a familiar scene and video.
 
 1. Confirm AZJ2, regain temporary root, keep DirtyFrag Autorun off and check
    KernelSU GXR says **Working**.
-2. Install `gxr-framebuffer10-azj2-0.1.0-disabled.zip`. Leave it disabled for
-   the first preflight. The Action screen reports status; it does not start
-   Android or enable the checkbox.
+2. Install `gxr-framebuffer10-azj2-0.1.0-enabled.zip` with the updated KernelSU GXR Manager.
+   The checkbox is on, but the framebuffer remains unchanged until the Soft restart.
+   The Action screen reports status; it does not start Android.
 3. For a root-shell preflight, run
    `sh /data/adb/modules/gxr_framebuffer10/action.sh preflight` while Home
    Space is awake. This creates and validates the private colour library
    and checks the 8-bit baseline; it does not switch output.
-4. Enable Framebuffer10 and use **one KernelSU GXR Soft restart**. The
+4. Use **one KernelSU GXR Soft restart**. The
    coordinator prepares the library while Android is stopped and starts
    Android once. Leave the headset awake through verification.
 5. Check Action for `ENABLED`. Existing Window Controls still uses its own

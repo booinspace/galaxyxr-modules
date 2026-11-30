@@ -3,7 +3,8 @@
 This is a standalone experimental port of
 [4uva4ek's SystemUI Optimization v0.4.0](https://github.com/4uva4ek/galaxyxr-modules/releases/tag/systemui-optimization%2Fv0.4.0),
 pinned to source commit `3ccf395bf12d0525c257d043568c7d7b4e4014a6`.
-The module targets **SM-I610 / I610UES3AZJ2 / Android 14** and installs disabled.
+The module targets **SM-I610 / I610UES3AZJ2 / Android 14** and installs enabled
+with the updated KernelSU GXR Manager.
 Original work is by **4uva4ek**; the AZJ2 build, compatibility checks and
 KernelSU GXR restart integration are by **booinspace**.
 
@@ -71,11 +72,13 @@ for the first passthrough-blend layout test.
 
 1. Keep Window Controls on its known working version for the first optimization
    test. Disable any upstream SystemUI Optimization or standalone candidate.
-2. Install `gxr-systemui-optimization-azj2-0.4.0-r2-disabled.zip` through KernelSU GXR.
-   Installation leaves the checkbox off.
-3. Enable it only for a deliberate test, then use one GXR Soft restart. Service
+2. Install `gxr-systemui-optimization-azj2-0.4.0-r2-enabled.zip` through KernelSU GXR.
+   Installation leaves the checkbox on.
+3. Use one GXR Soft restart when ready to test it. Service
    startup waits for the coordinated restart to finish and for the checked native
    libraries to be mapped. **Action reports status; it does not enable the module.**
+   A failed native panel-state or restoration check can still turn the checkbox off;
+   inspect its log before another attempt and fully reboot to clear the same-boot guard.
 4. Check normal windows, Quick Settings, volume, notifications and system dialogs.
    Disable the module if anything behaves incorrectly.
 

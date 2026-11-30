@@ -94,8 +94,34 @@ def validate_package(path, executables=()):
 
 
 def package(output, payload, executables=(), timestamp=(2026, 11, 12, 0, 0, 0)):
-    """Write a deterministic, disabled GXR ZIP and its checksum sidecar."""
+    """Write a deterministic GXR ZIP that enables with the updated manager."""
     payload = dict(payload)
+    props = payload['module.prop'].decode().splitlines()
+    codes = [i for i, line in enumerate(props) if line.startswith('versionCode=')]
+    if len(codes) != 1 or any(line.startswith('gxrInstallEnabled=') for line in props):
+        raise ValueError('Expected one versionCode and no existing install preference')
+    code = codes[0]
+    props[code] = f'versionCode={int(props[code].split("=", 1)[1]) + 1}'
+    for index, line in enumerate(props):
+        if line == 'author=4uva4ek' and 'id=gxr_wifi_adb' in props:
+            props[index] += '; AZJ2 packaging by booinspace'
+        if line.startswith('description='):
+            description = line[len('description='):]
+            for old, new in (
+                ('Experimental disabled AZJ2 port', 'Experimental AZJ2 port'),
+                ('Installs disabled', 'Installs enabled with GXR Manager local4'),
+                ('installs disabled', 'installs enabled with GXR Manager local4'),
+                ('installed disabled', 'installs enabled with GXR Manager local4'),
+                ('Enable then Action', 'Use Action'),
+                ('Enable and Action', 'Use Action'),
+                ('enable and Action', 'use Action'),
+            ):
+                description = description.replace(old, new)
+            if 'GXR Manager local4' not in description:
+                description += ' Installs enabled with GXR Manager local4.'
+            props[index] = 'description=' + description
+    props.append('gxrInstallEnabled=1')
+    payload['module.prop'] = ('\n'.join(props) + '\n').encode()
     payload['disable'] = b''
     payload['skip_mount'] = b''
     payload['SHA256SUMS'] = ''.join(f'{sha256(data)}  {name}\n'

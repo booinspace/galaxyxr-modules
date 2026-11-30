@@ -24,7 +24,7 @@ def validate(archive):
     validate_package(archive, executables=('bin/gxr-quality',))
     with ZipFile(archive) as z:
         props = dict(line.split('=', 1) for line in z.read('module.prop').decode().splitlines() if '=' in line)
-        if (props['id'], props['version'], props['versionCode']) != ('gxr_openxr_quality', '0.1.2-azj2', '3'):
+        if (props['id'], props['version'], props['versionCode']) != ('gxr_openxr_quality', '0.1.2-azj2', '4'):
             raise ValueError('Incorrect update identity')
         if 'updateJson' in props:
             raise ValueError('The AZF3 update feed must not replace this port')
@@ -84,7 +84,7 @@ def main():
         payload['bin/source/gxr_build.py'] = (ROOT / 'scripts/gxr_build.py').read_bytes()
         payload['bin/source/README.md'] = (ROOT / 'modules/openxr-quality/README.md').read_bytes()
         args.output.mkdir(parents=True, exist_ok=True)
-        result = args.output / 'gxr-openxr-quality-azj2-0.1.2-disabled.zip'
+        result = args.output / 'gxr-openxr-quality-azj2-0.1.2-enabled.zip'
         package(result, payload, executables=('bin/gxr-quality',))
         validate(result)
         print('AZJ2 build and host policy/lifecycle checks passed; device activation remains untested.')

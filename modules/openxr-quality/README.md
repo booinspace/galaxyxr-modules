@@ -37,14 +37,14 @@ from this local port so it cannot replace the AZJ2 binary automatically.
 
 ## Install and test
 
-The ZIP is `gxr-openxr-quality-azj2-0.1.2-disabled.zip`. It installs disabled.
+The ZIP is `gxr-openxr-quality-azj2-0.1.2-enabled.zip`. It installs enabled with the updated KernelSU GXR Manager.
 
 1. Keep the failed upstream QUALITY module off. Since it failed in this kernel
    boot, fully reboot the headset before testing the replacement. A Soft restart
    alone cannot clear its same-boot failure guard.
 2. Regain temporary root with DirtyFrag Autorun off. Install this ZIP as an
-   update in KernelSU GXR; leave it disabled until installation completes.
-3. Enable QUALITY, then use one KernelSU GXR Soft restart. The retained startup
+   update in KernelSU GXR; its checkbox is on after installation.
+3. Use one KernelSU GXR Soft restart. The retained startup
    gate requires verified late-load root and a completed restart generation.
 4. Keep the headset awake and enter immersive Steam Link or another OpenXR app.
    Open QUALITY's Action report. Expect `QUALITY held for <package>` when active;

@@ -107,7 +107,7 @@ def main():
         payload['bin/source/AZJ2-port.txt']=(work/'modules/framebuffer10/native/AZJ2-port.txt').read_bytes()
         payload['bin/source/gxr_build.py']=(ROOT/'scripts/gxr_build.py').read_bytes()
         package(
-            args.output/'gxr-framebuffer10-azj2-0.1.0-disabled.zip',payload,executables=['bin/gxr-fb10-gate'])
+            args.output/'gxr-framebuffer10-azj2-0.1.0-enabled.zip',payload,executables=['bin/gxr-fb10-gate'])
 
 
 if __name__=='__main__':main()

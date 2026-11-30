@@ -3,27 +3,31 @@ package local.gxr.curvature;
 import android.view.View;
 import java.lang.ref.WeakReference;
 
-/** Keeps delayed caption changes on the view owner, which can be wmshell.main. */
+/** Hides caption artwork without removing its hover and drag target from layout. */
 public final class CaptionVisibility implements AutoCloseable {
     private final WeakReference<View> view;
+    private final float stockAlpha;
     private volatile boolean closing;
     private volatile boolean enabled = true;
     private volatile boolean restored;
     private volatile String error;
-    private final Runnable hide = () -> apply(View.INVISIBLE, false);
-    private final Runnable show = () -> apply(View.VISIBLE, false);
-    private final Runnable restore = () -> apply(View.VISIBLE, true);
+    private final Runnable hide = () -> apply(0f, false);
+    private final Runnable show;
+    private final Runnable restore;
 
     public CaptionVisibility(View target) {
         if (target == null) throw new IllegalArgumentException("Missing caption view");
         view = new WeakReference<>(target);
+        stockAlpha = target.getAlpha();
+        show = () -> apply(stockAlpha, false);
+        restore = () -> apply(stockAlpha, true);
     }
 
-    private void apply(int visibility, boolean cleanup) {
+    private void apply(float alpha, boolean cleanup) {
         if (closing && !cleanup) return;
         try {
             View target = view.get();
-            if (target != null) target.setVisibility(visibility);
+            if (target != null) target.setAlpha(alpha);
             if (cleanup) restored = true;
             error = null;
         } catch (RuntimeException failure) { error = failure.toString(); }

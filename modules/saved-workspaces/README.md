@@ -22,8 +22,11 @@ The head-roll update needs no change to an already working Window Controls 0.1.7
    Use the existing Window Controls update/recovery procedure; leave DirtyFrag
    Autorun off. Do not reset a crash quarantine in the same full boot.
 2. Enable Window Controls and verify its ordinary window controls first.
-3. Install `gxr-saved-workspaces-azj2-0.1.6-disabled.zip`. It installs disabled.
-   Enable it and tap Action to start its root worker. No extra restart is needed.
+3. With KernelSU GXR Manager local4 or later, install the new
+   `gxr-saved-workspaces-azj2-0.1.6-enabled.zip` alongside the matching enabled
+   Window Controls ZIP. The checkbox is on after installation. One Soft restart
+   starts both modules; the workspace worker waits for Android and SystemUI to
+   return before attaching. Older Manager builds still install disabled.
 4. Close and reopen Recent apps using the normal right-pinch gesture. Confirm
    the one-time setup message before switching layouts. Desk initially adopts
    your current windows; Cinema and VRChat start empty.

@@ -22,8 +22,8 @@ supported by this build**.
 
 1. Confirm SM-I610 `I610UES3AZJ2`, regain temporary root with DirtyFrag
    Autorun off, and check KernelSU GXR says **Working**.
-2. Install `gxr-mvhevc-eye-fix-azj2-0.1.0-disabled.zip`; it arrives disabled.
-3. Enable it and tap **Action**. It verifies the package and firmware,
+2. Install `gxr-mvhevc-eye-fix-azj2-0.1.0-enabled.zip` with the updated KernelSU GXR Manager. The checkbox is on after installation.
+3. Tap **Action**. It verifies the package and firmware,
    generates both libraries, starts its cleanup watcher and applies both
    mounts. Gallery XR is closed so reopening it loads the new copies.
 4. Reopen a known left-primary MV-HEVC video in Gallery XR. Check depth and

@@ -83,7 +83,6 @@ export function installBorderless(Java, fail, CaptionVisibility, initiallyEnable
         const dispatchHover = viewGroup.dispatchHoverEvent.overload('android.view.MotionEvent');
         const ids = Java.use('com.android.systemui.R$id');
         const captionId = ids.caption.value;
-        const backgroundId = ids.caption_background.value;
         const motion = Java.use('android.view.MotionEvent');
 
         initialize.implementation = function (updates, name, order) {
@@ -136,8 +135,8 @@ export function installBorderless(Java, fail, CaptionVisibility, initiallyEnable
             if (!stopped) {
                 try {
                     if (rotationController !== null) rotationController.bindWindow(this, root);
-                    const background = Java.cast(root.requireViewById(backgroundId), viewClass);
-                    captionFor(background).setEnabled(enabled); // INVISIBLE retains the drag layout.
+                    const caption = Java.cast(root, viewClass);
+                    captionFor(caption).setEnabled(enabled); // Transparent artwork retains hover and drag input.
                     if (enabled && ++hidden === 1) report('GXR_BORDERLESS_CAPTION_HIDDEN first caption');
                 } catch (error) {
                     report('GXR_BORDERLESS_FATAL ' + String(error));
@@ -151,8 +150,7 @@ export function installBorderless(Java, fail, CaptionVisibility, initiallyEnable
             if (!stopped && enabled && this.getId() === captionId &&
                 String(this.getClass().getName()) === 'com.android.wm.shell.windowdecor.WindowDecorLinearLayout') {
                 try {
-                    const background = Java.cast(this.requireViewById(backgroundId), viewClass);
-                    captionFor(background).hover(event.getActionMasked() === motion.ACTION_HOVER_EXIT.value);
+                    captionFor(Java.cast(this, viewClass)).hover(event.getActionMasked() === motion.ACTION_HOVER_EXIT.value);
                 } catch (error) {
                     report('GXR_BORDERLESS_FATAL ' + String(error));
                 }

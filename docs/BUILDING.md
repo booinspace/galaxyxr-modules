@@ -64,7 +64,7 @@ starting Podman; it does not change the host's mount setup.
 ## Requirements and commands
 
 Use Linux or WSL for the complete headset build. Java builders need a JDK,
-Android platform JAR and D8/R8. Window Controls and Borderless also need
+Android platform JAR and D8/R8. Window Controls also needs
 `frida==17.23.3`; Window Controls uses Node.js and ECJ 3.39.0. Native ports use
 the exact NDK revision listed below. Builds do not need ADB or root access.
 
@@ -82,7 +82,6 @@ export GXR_ANDROID_JAR="$GXR_SDK/platforms/android-37.0/android.jar"
 | `build-window-curvature-azj2.py` | Frida, Node.js, JDK, ECJ and D8; [Window Controls](CURVATURE.md#build) |
 | `build-audio-mixer-azj2.py` | Same Window Controls toolchain; builds native per-app volume controls in its shared runtime; [Audio Mixer](../modules/audio-mixer/README.md#build-on-linux-or-fedora) |
 | `build-quick-controls-azj2.py` | Same Window Controls toolchain; builds Audio Mixer and the left-pinch native Quick Settings shortcut; [Quick Settings pinch](../modules/quick-settings-gesture/README.md#package-and-build) |
-| `build-borderless.py` | Frida; [legacy Borderless](BORDERLESS.md) |
 | `build-bread-azj2.py` | JDK, javac and D8; [mic, passthrough and low-light ports](BREAD-AZJ2.md) |
 | `build-wear-dim.py` | JDK, javac and D8; [display blanking](../modules/wear-dim/README.md) |
 | `build-questlhsync-azj2.py` | NDK 28.2.13676358; [QuestLHSync](../modules/questlhsync/README.md) |

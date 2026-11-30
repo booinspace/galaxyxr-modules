@@ -50,7 +50,7 @@ def main():
         payload["bin/source/gxr_build.py"] = (ROOT / "scripts/gxr_build.py").read_bytes()
         if payload["disable"] or payload["skip_mount"]:
             raise ValueError("Release must install disabled without mounts")
-        output = args.output / "gxr-wear-dim-azj2-0.2.0-disabled.zip"
+        output = args.output / "gxr-wear-dim-azj2-0.2.0-enabled.zip"
         package(output, payload, timestamp=(2026, 11, 11, 0, 0, 0))
 
 

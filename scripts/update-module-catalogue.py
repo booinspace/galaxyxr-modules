@@ -51,8 +51,8 @@ def build_catalogue(releases, load):
             if len(props) != len(lines):
                 raise ValueError('Duplicate module property: ' + name)
             identity = props['id']
-            # Retired standalone Rotation must not be offered beside Window Controls.
-            if identity == 'gxr_window_rotation':
+            # Retired standalone window modules must not be offered beside Window Controls.
+            if identity in ('gxr_window_rotation', 'gxr_borderless_azj2'):
                 continue
             code = int(props['versionCode'])
             if code <= 0:

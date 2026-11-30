@@ -43,7 +43,7 @@ date() {''')
     hooks.write_text(text)
     subprocess.run(['python3', str(hooks)], check=True)
 
-    archive = ROOT / 'releases/gxr-framebuffer10-azj2-0.1.0-disabled.zip'
+    archive = ROOT / 'releases/gxr-framebuffer10-azj2-0.1.0-enabled.zip'
     dist = source / 'dist/framebuffer10'
     dist.mkdir(parents=True)
     shutil.copyfile(archive, dist / 'gxr-framebuffer10-0.1.0-azj2-experimental-auto.zip')

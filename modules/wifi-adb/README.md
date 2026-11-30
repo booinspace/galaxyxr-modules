@@ -14,10 +14,10 @@ Samsung source are used. The owner tested the module on an
 ## Install and connect
 
 1. Have working temporary root in KernelSU GXR and enable USB debugging on the headset.
-2. Install `gxr-wifi-adb-azj2-1.0.2-disabled.zip` through KernelSU GXR's module installer.
-   Installation leaves it disabled. It has the original `gxr_wifi_adb` identity;
+2. Install `gxr-wifi-adb-azj2-1.0.2-enabled.zip` through KernelSU GXR's module installer.
+   Installation leaves it enabled with the updated Manager. It has the original `gxr_wifi_adb` identity;
    an upstream copy is the same module, not a second installation.
-3. Enable it and use the supported KernelSU GXR module startup workflow. The
+3. Use the supported KernelSU GXR module startup workflow. The
    current temporary-root setup normally dispatches services during a GXR Soft restart.
 4. Keep Wi-Fi connected. Action reports the waiting prerequisite or the address
    to use. On the computer, run `adb connect HEADSET_IP:5555` and approve its

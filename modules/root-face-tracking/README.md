@@ -45,14 +45,14 @@ are redistributed.
 
 1. Have working temporary root in KernelSU GXR. Keep DirtyFrag Autorun off
    during the first test.
-2. Install `gxr-root-face-tracking-azj2-0.1.2-disabled.zip` through
+2. Install `gxr-root-face-tracking-azj2-0.1.2-enabled.zip` through
    **KernelSU GXR → Modules → Install from storage**. This is separate from
    Window Controls; do not install the unported upstream ZIP alongside it.
 3. On Windows, install the official root receiver using the
    [PC companion instructions](../../companions/face-tracking/README.md).
    Run **Use-RootRelay.cmd** to select it. Keep the other face/eye providers
    inactive to avoid competing output.
-4. Enable this module and tap **Action**. Enter the receiving PC's LAN IPv4
+4. Tap **Action**. Enter the receiving PC's LAN IPv4
    address, then **Save PC**. No destination is preconfigured and broadcast
    discovery is disabled in this port.
 5. Tap **Start relay**, wait a few seconds, then **Refresh**. `RUNNING` means

@@ -153,7 +153,7 @@ live() { return 1; }
         assert (module/'last-service.log').read_text()=='fixture log\n'
     print('Prelaunch refusals stay retryable; unexpected relay exits and failed probe cleanup retain quarantine')
 
-package=ROOT/'releases/gxr-root-face-tracking-azj2-0.1.2-disabled.zip'
+package=ROOT/'releases/gxr-root-face-tracking-azj2-0.1.2-enabled.zip'
 if package.exists():
     with ZipFile(package) as archive:
         names=archive.namelist()
@@ -175,6 +175,6 @@ if package.exists():
         assert b'$MODDIR/bin/gxr_alvr' in archive.read('control.sh')
         assert 'gxr_alvr' not in names  # GXR installs root-level non-shell files with mode 0600.
         assert b'compdoge' in archive.read('LICENSE.upstream')
-    print('Disabled arm64 ZIP, checksums, provenance and GXR restart hooks verified')
+    print('Enabled arm64 ZIP, checksums, provenance and GXR restart hooks verified')
 else:
     print('Source checks passed; ZIP checks run after the NDK build')

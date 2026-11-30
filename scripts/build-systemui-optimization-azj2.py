@@ -88,7 +88,7 @@ def main():
             if digest.encode() not in payload['auto.sh']:
                 raise ValueError('Runtime library hash gate missing')
         args.output.mkdir(parents=True, exist_ok=True)
-        output = args.output / 'gxr-systemui-optimization-azj2-0.4.0-r2-disabled.zip'
+        output = args.output / 'gxr-systemui-optimization-azj2-0.4.0-r2-enabled.zip'
         package(output, payload, executables=('bin/gxr-systemui',))
         validate_package(output, executables=('bin/gxr-systemui',))
         print('AZJ2 package and ARM64/lifecycle checks passed; live activation and performance are untested.')

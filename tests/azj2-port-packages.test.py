@@ -9,7 +9,7 @@ for name, identity, version in (
     ('framebuffer10', 'gxr_framebuffer10', '0.1.0'),
     ('mvhevc-eye-fix', 'gxr_mvhevc_eye_fix', '0.1.0'),
 ):
-    path = ROOT / f'releases/gxr-{name}-azj2-{version}-disabled.zip'
+    path = ROOT / f'releases/gxr-{name}-azj2-{version}-enabled.zip'
     with ZipFile(path) as archive:
         names = set(archive.namelist())
         assert len(names) == len(archive.namelist())
@@ -37,7 +37,7 @@ for name, identity, version in (
             assert (archive.getinfo('bin/gxr-fb10-gate').external_attr >> 16) & 0o111
     expected = path.with_suffix('.zip.sha256').read_text().split()[0]
     assert hashlib.sha256(path.read_bytes()).hexdigest() == expected
-    print('PASS:', path.name, 'disabled, firmware-specific, complete lifecycle, verified manifest, no firmware libraries')
+    print('PASS:', path.name, 'enabled-on-install, firmware-specific, complete lifecycle, verified manifest, no firmware libraries')
 
 path = ROOT / 'releases/gxr-vd-eye-fix-0.1.0-windows.zip'
 with ZipFile(path) as archive:

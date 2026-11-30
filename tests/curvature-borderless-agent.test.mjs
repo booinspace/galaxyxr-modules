@@ -37,33 +37,34 @@ function fixture() {
     };
     const Java = {
         use(name) { assert.ok(classes[name], `unexpected class ${name}`); return classes[name]; },
-        cast(wrapper, type) { assert.equal(type, viewClass); return wrapper.view; },
+        cast(view, type) { assert.equal(type, viewClass); return view; },
         perform: callback => callback(),
         scheduleOnMainThread() { throw new Error('Caption owner is wmshell.main, not main'); },
         retain: view => Object.assign(view, {$dispose() {}}),
     };
     const CaptionVisibility = {$new(view) {
         let generation = 0, pending = null, closing = false, restored = false, enabled = true;
+        const stockAlpha = view.getAlpha();
         function schedule(value, delay) {
             const token = ++generation;
             if (pending !== null) timers.delete(pending);
             pending = null;
-            const apply = () => { if (!closing && token === generation) view.setVisibility(value); };
+            const apply = () => { if (!closing && token === generation) view.setAlpha(value); };
             if (delay) {
                 pending = ++timerId;
                 const id = pending;
                 timers.set(id, () => { timers.delete(id); ownerQueue.push(apply); });
             } else ownerQueue.push(apply);
         }
-        return {hide: () => schedule(4, 0),
-            setEnabled(value) { enabled = value; schedule(value ? 4 : 0, 0); },
-            hover: exit => { if (enabled) schedule(exit ? 4 : 0, exit ? 500 : 0); },
+        return {hide: () => schedule(0, 0),
+            setEnabled(value) { enabled = value; schedule(value ? 0 : stockAlpha, 0); },
+            hover: exit => { if (enabled) schedule(exit ? 0 : stockAlpha, exit ? 500 : 0); },
             owns: candidate => candidate === view, isCollected: () => false, getLastError: () => null,
             isRestored: () => restored, $dispose() {},
             close() {
                 closing = true;
                 if (pending !== null) timers.delete(pending);
-                ownerQueue.push(() => { view.setVisibility(0); restored = true; });
+                ownerQueue.push(() => { view.setAlpha(stockAlpha); restored = true; });
             },
         };
     }};
@@ -85,13 +86,12 @@ function fixture() {
         enablePanelBorderRim: () => calls.push(['stock rim']),
         disablePanelBorderRim: () => calls.push(['hide rim']),
     };
-    const background = {visibility: 0, setVisibility(value) { this.visibility = value; }};
     const caption = {
+        alpha: 0.8, getAlpha() { return this.alpha; }, setAlpha(value) { this.alpha = value; },
         getClass: () => ({getName: () => 'com.android.wm.shell.windowdecor.WindowDecorLinearLayout'}),
         getId: () => 10,
-        requireViewById(id) { assert.equal(id, 11); return {view: background}; },
     };
-    return {context, calls, logs, failures, timers, intervals, updates, background, caption,
+    return {context, calls, logs, failures, timers, intervals, updates, caption,
         initialize, setRim, release, setupCaption, dispatchHover,
         clock(value) { clock = value; },
         clockReads: () => clockReads,
@@ -114,31 +114,31 @@ test('restored task rims and hover pill retain stock event handling and stop ack
 
     f.setupCaption.implementation.call({}, f.caption, {});
     f.flushOwner();
-    assert.equal(f.background.visibility, 4);
+    assert.equal(f.caption.alpha, 0);
     assert.equal(f.dispatchHover.implementation.call(f.caption, {getActionMasked: () => 9}), false);
     f.flushOwner();
-    assert.equal(f.background.visibility, 0);
+    assert.equal(f.caption.alpha, 0.8);
     f.dispatchHover.implementation.call(f.caption, {getActionMasked: () => 10});
-    assert.equal(f.background.visibility, 0);
+    assert.equal(f.caption.alpha, 0.8);
     for (const callback of f.timers.values()) callback();
     f.flushOwner();
-    assert.equal(f.background.visibility, 4);
+    assert.equal(f.caption.alpha, 0);
     f.dispatchHover.implementation.call(f.caption, {getActionMasked: () => 10});
     f.dispatchHover.implementation.call(f.caption, {getActionMasked: () => 9});
     f.flushOwner();
     assert.equal(f.timers.size, 0);
-    assert.equal(f.background.visibility, 0);
+    assert.equal(f.caption.alpha, 0.8);
     f.dispatchHover.implementation.call({...f.caption, getId: () => 99}, {getActionMasked: () => 10});
     assert.equal(f.timers.size, 0);
 
-    f.background.visibility = 4;
+    f.caption.alpha = 0;
     handle.stop();
     handle.stop();
     assert.equal(handle.isStopped(), false, 'must wait for UI restoration');
     assert.equal(f.intervals.size, 0);
     f.flushOwner();
     assert.equal(handle.isStopped(), true);
-    assert.equal(f.background.visibility, 0);
+    assert.equal(f.caption.alpha, 0.8);
     for (const hook of [f.initialize, f.setRim, f.release, f.setupCaption, f.dispatchHover]) {
         assert.equal(hook.implementation, null);
     }
@@ -152,10 +152,10 @@ test('borderless toggle restores latest stock rim request and pill without stopp
     f.initialize.implementation.call(ordinary, f.updates, 'task-42', 0);
     f.setupCaption.implementation.call({}, f.caption, {});
     f.flushOwner();
-    assert.equal(f.background.visibility, 4);
+    assert.equal(f.caption.alpha, 0);
     handle.setEnabled(false);
     f.flushOwner();
-    assert.equal(f.background.visibility, 0);
+    assert.equal(f.caption.alpha, 0.8);
     assert.deepEqual(f.calls.at(-1), ['rim', true]);
     assert.notEqual(f.initialize.implementation, null);
     f.setRim.implementation.call(ordinary, f.updates, false);
@@ -164,7 +164,7 @@ test('borderless toggle restores latest stock rim request and pill without stopp
     assert.deepEqual(f.calls.at(-1), ['rim', false], 'a stock-hidden rim must remain hidden');
     handle.setEnabled(true);
     f.flushOwner();
-    assert.equal(f.background.visibility, 4);
+    assert.equal(f.caption.alpha, 0);
     handle.stop();
     f.flushOwner();
     assert.equal(handle.isStopped(), true);
@@ -185,7 +185,7 @@ test('sleep and wall-clock jumps cannot expire a second supervisor in the shared
 
 test('caption failure reaches Curvature fail handler and removes all owned hooks', () => {
     const f = fixture();
-    f.setupCaption.implementation.call({}, {requireViewById() { throw new Error('missing caption'); }}, {});
+    f.setupCaption.implementation.call({}, {getAlpha() { throw new Error('missing caption'); }}, {});
     assert.match(String(f.failures[0]), /missing caption/);
     f.flushOwner();
     assert.equal(f.context.handle.isStopped(), true);

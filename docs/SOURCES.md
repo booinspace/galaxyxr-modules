@@ -1,5 +1,11 @@
 # Sources, credits and licensing
 
+[booinspace](https://github.com/booinspace) is credited for this collection's
+module work, AZJ2 integrations and packaging across every module. The curvature
+engine is [BlueScorpioVR's](https://github.com/BlueScorpioVR/galaxyxr-modules)
+work. Other upstream components retain their original authors and licenses,
+listed below and in the relevant ZIPs.
+
 ## Quick Settings pinch
 
 [booinspace](https://github.com/booinspace) wrote the left-pinch recognizer,
