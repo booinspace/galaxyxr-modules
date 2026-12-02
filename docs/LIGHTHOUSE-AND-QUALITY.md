@@ -38,11 +38,10 @@ Virtual Desktop pose stream cannot simply be assumed to stay active then.
 This is not evidence that native support is impossible, but the existing
 alignment module alone cannot provide it.
 
-The upstream [short-exposure discussion](https://github.com/stearnsbq/questlhsync-galaxy-xr/issues/2)
-also matters for Index users: stock-controller activity can affect the camera
-frame pattern. The AZJ2 build retains stearnsbq's published behavior. It does
-not incorporate the separate fork's camera setter without review and a live
-capture test.
+Version 0.1.2 uses the [short-exposure frame pattern](https://github.com/stearnsbq/questlhsync-galaxy-xr/issues/2)
+when capturing Lighthouse observations, including with Index controllers
+and hand tracking. On AZJ2, all four cameras supplied 144 µs frames.
+Controller alignment accuracy still needs an in-headset check.
 
 ## OpenXR QUALITY
 

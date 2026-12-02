@@ -1,10 +1,11 @@
 """Check firmware identity gates and GXR lifecycle packaging of Lighthouse."""
 import hashlib
 from pathlib import Path
+import sys
 from zipfile import ZipFile
 
 ROOT=Path(__file__).resolve().parents[1]
-p=ROOT/'releases/gxr-questlhsync-azj2-0.1.1-enabled.zip'
+p=Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/'releases/gxr-questlhsync-azj2-0.1.2-enabled.zip'
 with ZipFile(p) as z:
     names=z.namelist()
     assert len(names)==len(set(names))

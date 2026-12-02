@@ -10,7 +10,7 @@ valid() {
 }
 case "$1" in
   get)
-    VALUE=10000000
+    VALUE=1000000
     if [ -f "$CONFIG" ]; then VALUE=$(cat "$CONFIG") || exit 1; fi
     valid "$VALUE" || { echo 'Invalid saved exposure cutoff.' >&2; exit 2; }
     echo "$VALUE"

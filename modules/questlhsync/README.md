@@ -13,9 +13,10 @@ controller pose/button path in this module. See the
 
 Status: the exact AZJ2 camera, camera-service, calibration-plugin and perception
 host hashes match the upstream-supported build. The port compiles for arm64;
-exposure, supervisor and package checks pass on the build host. Live camera
-capture, alignment accuracy and simultaneous use with the other headset
-modules still need testing. `RUNNING` means the service is ready, not that
+exposure, supervisor and package checks pass on the build host. The 0.1.2
+module served 144 µs frames from all four cameras on an AZJ2 headset.
+Alignment accuracy and simultaneous use with other headset modules still
+need testing. `RUNNING` means the service is ready, not that
 SteamVR has acquired an alignment lock.
 
 ## Install
@@ -27,7 +28,7 @@ executable permissions. The resulting `Payload checksum mismatch` happens
 before factory calibration or camera capture, so rebooting cannot repair it.
 The corrected ID is `gxr_questlhsync`; its WebUI uses the same corrected path.
 Native helpers now live under `bin/`, where the GXR installer grants executable
-permissions. The pinned upstream native sources remain unchanged.
+permissions.
 
 1. Install the PC driver from the official
    [QuestLHSync v1.28 release](https://github.com/CreoleVR/QuestLHSync/releases/tag/v1.28),
@@ -37,10 +38,9 @@ permissions. The pinned upstream native sources remain unchanged.
 2. On AZJ2, regain temporary root with DirtyFrag Autorun off. Check KernelSU
    GXR says **Working**. If 0.1.0 is installed, switch it off and uninstall it;
    keep it off if removal is pending. Install
-   `gxr-questlhsync-azj2-0.1.1-enabled.zip`. This is a new module identity,
-   rather than an update to 0.1.0; its checkbox is on after installation. Keep only the
+   `gxr-questlhsync-azj2-0.1.2-enabled.zip`. With the current GXR Manager, it arrives enabled. Keep only the
    corrected module enabled. Do not enable the original AZF3 module alongside it.
-3. Tap **Action**. Factory calibration is generated
+3. Make sure the module is enabled and tap **Action**. Factory calibration is generated
    privately on the headset; no manual map or calibration download is needed.
    Action reports service status and exports its log. A full Android restart
    is not required for this first start.
@@ -49,18 +49,12 @@ permissions. The pinned upstream native sources remain unchanged.
    their base stations. Test one controller first, then the remaining devices.
    Check the PC driver's lock indication and alignment while moving.
 
-KernelSU's WebUI opens the upstream exposure-cutoff settings. The default
-10 ms cutoff **filters** incoming frames; it does not set camera exposure.
-Lower cutoffs can reduce motion blur but can also reject every frame. Start
-with the default. `exposure_rejected` increasing without observations points
-to this filter; `empty_frames` increasing instead calls for checking lighting,
-visibility and detection. Neither counter proves an alignment lock.
-
-The upstream [camera discussion](https://github.com/stearnsbq/questlhsync-galaxy-xr/issues/2)
-reports short-exposure frame-pattern work in a separate port. This build
-retains stearnsbq's camera behavior and does not enable that unverified setter.
-Hands-only operation with Index controllers may therefore need exposure and
-motion testing even though the firmware identities match.
+The capture client requests the camera service's short-exposure frame pattern
+while it is running and releases it when it stops. This uses the frame pattern
+documented by [koshisan](https://github.com/stearnsbq/questlhsync-galaxy-xr/issues/2).
+The default 1 ms cutoff keeps the short frames and filters most ordinary
+auto-exposure frames. If you previously saved a higher cutoff, set it to
+1 ms in the KernelSU WebUI. Empty short frames are expected between sweeps.
 
 ## Stop and recover
 

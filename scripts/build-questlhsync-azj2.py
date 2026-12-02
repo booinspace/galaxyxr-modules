@@ -26,7 +26,7 @@ def main():
         work=Path(temporary)
         common=[str(compiler),'-O2','-Wall','-Wextra','-Werror','-Wl,-z,max-page-size=16384']
         builds={
-            'lhsyncd':['-Wno-unused-but-set-variable','-DMODULE_VERSION="gxr-azj2-0.1.1"',
+            'lhsyncd':['-Wno-unused-but-set-variable','-DMODULE_VERSION="gxr-azj2-0.1.2"',
                        '-DHS_TIMER_CLOCK=CLOCK_BOOTTIME','-DHS_LOG_CAPTURE_STATUS=1',
                        '-I'+str(UPSTREAM/'vendor/questlhsync'),
                        str(UPSTREAM/'vendor/questlhsync/lhsyncd.c'),str(UPSTREAM/'src/gxr.c')],
@@ -57,11 +57,11 @@ def main():
         payload['LICENSE.upstream']=(UPSTREAM/'LICENSE').read_bytes()
         receipt={'upstream':json.loads((MODULE/'UPSTREAM.json').read_text()),
                  'ndk':'28.2.13676358','runtime':'Android bionic; separate QVR child retained',
-                 'status':'AZJ2 library identities verified; live capture/alignment not yet tested',
+                 'status':'AZJ2 library identities and short-exposure frame request verified',
                  'source':{str(p.relative_to(UPSTREAM)):hashlib.sha256(p.read_bytes()).hexdigest()
                            for p in sorted(UPSTREAM.rglob('*')) if p.is_file()}}
         payload['bin/build-info.json']=(json.dumps(receipt,indent=2,sort_keys=True)+'\n').encode()
-        package(args.output/'gxr-questlhsync-azj2-0.1.1-enabled.zip',payload,
+        package(args.output/'gxr-questlhsync-azj2-0.1.2-enabled.zip',payload,
                executables=['bin/'+binary for binary in builds])
 
 

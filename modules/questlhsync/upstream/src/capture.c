@@ -202,6 +202,8 @@ int main(int argc,char **argv) {
     int (*lock)(void *,unsigned long,int,const void *,Planes *)=dlsym(window,"AHardwareBuffer_lockPlanes");
     int (*unlock)(void *,int *)=dlsym(window,"AHardwareBuffer_unlock");
     int (*param)(void *,const char *,unsigned int *,char *)=dlsym(lib,"_ZN21QVRCameraDeviceClient8GetParamEPKcPjPc");
+    int (*set_param_num)(void *,const char *,int,unsigned char,const char *)=
+        dlsym(lib,"_ZN21QVRCameraDeviceClient11SetParamNumEPKc24QVRCAMERA_PARAM_NUM_TYPEhS1_");
     int (*calibration)(void *,int,unsigned int,unsigned int *,void *,void *)=dlsym(lib,"_ZN21QVRCameraDeviceClient23GetFrameCalibrationInfoEijPjP28XrCameraSensorCalibrationQTIP34XrCameraHwFrameBufferInfoOutputQTI");
     if(!factory||!dfactory||!start||!stop||!number||!frame||!release||!hardware||!describe||!lock||!unlock)return 4;
     Api *api=factory(),*devapi=dfactory();if(!api||!devapi||api->version!=9||devapi->version!=10)return 5;
@@ -224,7 +226,20 @@ int main(int argc,char **argv) {
             }
         }
     }
+    // The ctrl-tracking client requests the short pattern for all four sensors,
+    // including when the Samsung controllers are asleep (koshisan, MIT).
+    const char *pattern_key="qvrcamdevice_enable_frame_pattern";
+    int pattern_enabled=0;
+    if(gxr_factory && running) {
+        const char enabled=1; // QVR uint8, one element
+        int status=set_param_num ? set_param_num(devices[1],pattern_key,0,1,&enabled) : -1;
+        dprintf(2,"I short-exposure frame pattern request: %d\n",status);
+        if(status){errors++;running=0;}
+        else pattern_enabled=1;
+    }
     unsigned long heartbeat=now_ns(),seen[2]={heartbeat,heartbeat};
+    unsigned long pattern_requested=heartbeat;
+    unsigned int pattern_frames=0,pattern_short=0;
     int inspected[2]={0};
     unsigned long next_save=heartbeat;int sample=0,saved[2]={0};
     while(running) {
@@ -290,6 +305,16 @@ int main(int argc,char **argv) {
         unsigned long t=now_ns();
         if(t-heartbeat>=1000000000UL) {
             heartbeat=t;
+            // The camera service can drop the pattern when its streams restart.
+            if(pattern_enabled && t-pattern_requested>=10000000000UL &&
+               counts[2]>pattern_frames && shorts[2]==pattern_short) {
+                const char enabled=1;
+                int status=set_param_num(devices[1],pattern_key,0,1,&enabled);
+                dprintf(2,"I short-exposure frame pattern retry: %d\n",status);
+                pattern_requested=t;
+            }
+            pattern_frames=counts[2];
+            pattern_short=shorts[2];
             for(int c=0;c<4;c++) {
                 char line[768];int len=snprintf(line,sizeof(line),"I gxr cam=%d frames=%u mean10=%d short_candidates=%u blobs=%u raw_timestamp=%lu opaque16=%lu arrival_ns=%lu mode=%s map_rejected=%u frame_ns=%lu clock=%s cutoff_ns=%lu exposure_rejected=%u observation_frames=%u empty_frames=%u accepted_age_ms=%ld\n",c,counts[c],means[c],shorts[c],dots[c],rawtimes[c],opaque16[c],seen[c/2],gxr_factory?"factory-trial":calibrated?"calibrated":"diagnostic",gxr_map_rejected[c],frametimes[c],sensor_stamped?"sensor-monotonic":"arrival-monotonic",max_exposure_ns,exposure_rejected[c],observation_frames[c],empty_frames[c],last_accepted[c]?(long)((t-last_accepted[c])/1000000UL):-1L);
                 if(sendall(line,(usize)len))running=0;
@@ -297,6 +322,12 @@ int main(int argc,char **argv) {
             if(t-seen[0]>10000000000UL||t-seen[1]>10000000000UL){dprintf(2,"W no frames for ten seconds; headset may be asleep\n");break;}
         }
         usleep(1000);
+    }
+    if(pattern_enabled) {
+        const char disabled=0;
+        int status=set_param_num(devices[1],pattern_key,0,1,&disabled);
+        dprintf(2,"I short-exposure frame pattern release: %d\n",status);
+        if(status)errors++;
     }
     for(int g=0;g<2;g++)if(devices[g]) {
         if(started[g]){int r=stop(devices[g]);dprintf(2,"I stop %s=%d\n",names[g],r);if(r)errors++;}
