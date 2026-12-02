@@ -25,12 +25,20 @@ with tempfile.TemporaryDirectory(prefix="gxr-features-") as temporary:
         assert (result.returncode == 0) == ok, (args, result.stdout, result.stderr)
         return result.stdout
 
-    assert json.loads(run("json")) == dict(curvature=1, borderless=1, rotation=1, grab=0,
+    assert json.loads(run("json")) == dict(curvature=1, borderless=1, rotation=1, grab=0, ambient=0,
+                                          ambientTuning=[28, 32, 56, 4, 63], mixer=1,
                                           runtime="STOPPED", grabRuntime="off", captionReady=0, restartRequired=0)
-    assert json.loads(run("set", "0", "1", "1", "1"))["grab"] == 1
-    assert run("wire") == "features 0 1 1 1\n"
+    (work / "features.conf").write_text("CURVATURE=0\nBORDERLESS=1\nROTATION=1\nGRAB=1\n")
+    assert run("wire") == "features 0 1 1 1 0 28 32 56 4 63 1\n"
+    assert json.loads(run("set", "0", "1", "1", "1", "1"))["ambient"] == 1
+    assert run("wire") == "features 0 1 1 1 1 28 32 56 4 63 1\n"
+    assert json.loads(run("set", "0", "1", "1", "1", "1", "65", "50", "80", "6", "35", "0"))["ambientTuning"] == [65, 50, 80, 6, 35]
+    assert run("wire") == "features 0 1 1 1 1 65 50 80 6 35 0\n"
+    assert json.loads(run("json"))["mixer"] == 0
+    assert json.loads(run("set", "0", "1", "1", "1", "0"))["ambientTuning"] == [65, 50, 80, 6, 35]
+    run("set", "0", "1", "1", "1", "1", "65", "81", "80", "6", "35", "1", ok=False)
     previous = (work / "features.conf").read_bytes()
-    run("set", "1", "1", "1", "1;touch exploit", ok=False)
+    run("set", "1", "1", "1", "1", "1;touch exploit", ok=False)
     assert (work / "features.conf").read_bytes() == previous
     assert (work / "features.conf").stat().st_mode & 0o777 == 0o600
     launch = work / "runtime-launch"
@@ -67,7 +75,7 @@ with tempfile.TemporaryDirectory(prefix="gxr-features-") as temporary:
                       previous.decode() + "OTHER=1\n"):
         (work / "features.conf").write_text(malformed)
         run("json", ok=False)
-    run("set", "1", "1", "1", "0")
+    run("set", "1", "1", "1", "0", "0")
     (tools / "id").write_text("#!/bin/sh\nprintf '2000\\n'\n")
-    run("set", "0", "0", "0", "0", ok=False)
+    run("set", "0", "0", "0", "0", "0", ok=False)
 print("PASS: feature defaults, persistence, atomic writes, strict parsing and root requirement")

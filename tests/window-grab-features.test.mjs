@@ -7,7 +7,10 @@ test('settings protocol rejects extra tokens and gates grab with rotation', () =
     for (const invalid of ['features 1 1 1 2', 'features 1 1 1 0;id', 'features 1 1', 'features true 1 1 0']) {
         assert.equal(parseFeatureCommand(invalid), null);
     }
-    assert.deepEqual(parseFeatureCommand('features 0 1 0 1'), [false, true, false, true]);
+    assert.deepEqual(parseFeatureCommand('features 0 1 0 1'), [false, true, false, true, false]);
+    assert.deepEqual(parseFeatureCommand('features 0 1 0 1 1'), [false, true, false, true, true]);
+    assert.deepEqual(parseFeatureCommand('features 0 1 0 1 1 65 50 80 6 35 0'), [false, true, false, true, true, 65, 50, 80, 6, 35, false]);
+    assert.equal(parseFeatureCommand('features 0 1 0 1 1 65 81 80 6 35 1'), null);
     const calls = [], Features = {curvature: {value: true}};
     const session = {getValue: () => .5, set: v => calls.push(['curve', v])};
     const tasks = new Map([[42, {session, attachments: [{ticket: {close: () => calls.push(['menu'])}}]}]]);

@@ -58,6 +58,7 @@ public final class AudioMixer {
     private final VolumeShaper.Operation remove;
     private volatile boolean stopping;
     private volatile boolean stopped;
+    private volatile boolean controlsEnabled;
     private String error = "";
     private volatile int simultaneousSetting = -1;
     private final AudioManager.AudioPlaybackCallback callback = new AudioManager.AudioPlaybackCallback() {
@@ -101,7 +102,8 @@ public final class AudioMixer {
         engine.load(saved);
     }
 
-    public void start() {
+    public void start(boolean initiallyEnabled) {
+        controlsEnabled = initiallyEnabled;
         main.post(() -> {
             if (stopping) return;
             try {
@@ -109,7 +111,7 @@ public final class AudioMixer {
                 for (MixerEngine.Player player : readPlayers(audio.getActivePlaybackConfigurations())) {
                     if (player.supported) player.clear();
                 }
-                engine.enable(preferences.getBoolean("enabled", true));
+                engine.enable(controlsEnabled && preferences.getBoolean("enabled", true));
                 audio.registerAudioPlaybackCallback(callback, main);
                 refresh(audio.getActivePlaybackConfigurations());
                 Log.i(TAG, "GXR_AUDIO_MIXER_READY");
@@ -117,8 +119,19 @@ public final class AudioMixer {
         });
     }
 
+    /** Switch off our panel rows and player attenuation while keeping saved levels. */
+    public void setControlsEnabled(boolean value) {
+        if (stopping || controlsEnabled == value) return;
+        controlsEnabled = value;
+        main.post(() -> {
+            if (stopping || controlsEnabled != value) return;
+            engine.enable(value && error.isEmpty() && preferences.getBoolean("enabled", true));
+            if (!value) closePanels();
+        });
+    }
+
     public void attach(Dialog dialog, boolean expanded, Object volumeDialog) {
-        if (stopping || Looper.myLooper() != Looper.getMainLooper()) return;
+        if (stopping || !controlsEnabled || Looper.myLooper() != Looper.getMainLooper()) return;
         try {
             String name = expanded ? "volume_panel_dialog" : "volume_dialog_rows";
             int id = dialog.getContext().getResources().getIdentifier(name, "id", "com.android.systemui");
@@ -208,14 +221,18 @@ public final class AudioMixer {
         main.post(() -> {
             audio.unregisterAudioPlaybackCallback(callback);
             engine.enable(false);
-            for (WeakReference<Panel> reference : panels) {
-                Panel panel = reference.get();
-                if (panel != null) panel.close();
-            }
-            panels.clear();
+            closePanels();
             stopped = engine.ownedCount() == 0;
             Log.i(TAG, "GXR_AUDIO_MIXER_STOPPED owned=" + engine.ownedCount());
         });
+    }
+
+    private void closePanels() {
+        for (WeakReference<Panel> reference : panels) {
+            Panel panel = reference.get();
+            if (panel != null) panel.close();
+        }
+        panels.clear();
     }
 
     public boolean isStopped() { return stopped; }

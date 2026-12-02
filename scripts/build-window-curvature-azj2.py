@@ -324,7 +324,8 @@ def integrate_features(work: Path, module: Path) -> None:
     """Use the existing root supervisor and Manager WebUI for persistent flags."""
     shutil.copyfile(ROOT / "scripts/curvature-features.sh", module / "features.sh")
     shutil.copytree(ROOT / "modules/window-controls/webroot", module / "webroot")
-    for name in ("curvature-features-agent", "curvature-grab-agent"):
+    shutil.copytree(ROOT / "modules/window-controls/android/local/gxr/ambient", module / "android/local/gxr/ambient")
+    for name in ("curvature-features-agent", "curvature-grab-agent", "curvature-ambient-agent"):
         shutil.copyfile(ROOT / f"scripts/{name}.mjs", module / "agent" / f"{name}.mjs")
     builder = work / "tools/build_window_curvature.py"
     replace(builder, "        'recovery.sh', 'boot-recovery.sh', 'restart.sh',",
@@ -370,23 +371,33 @@ def integrate_features(work: Path, module: Path) -> None:
     replace(agent, "import {installBorderless} from './borderless.mjs';",
             "import {installBorderless} from './borderless.mjs';\n"
             "import {installGrabRotation} from './curvature-grab-agent.mjs';\n"
-            "import {parseFeatureCommand, applyFeatureSettings} from './curvature-features-agent.mjs';")
+            "import {parseFeatureCommand, applyFeatureSettings} from './curvature-features-agent.mjs';\n"
+            "import {installAmbientPassthrough} from './curvature-ambient-agent.mjs';")
     replace(agent, "let rotation = null;",
             "let rotation = null;\nlet grab = null;\nlet Features = null;\n"
-            "let featureValues = [true, true, true, false];\nlet appliedFeatures = '';\n"
+            "let ambient = null;\nlet featureValues = [true, true, true, false, false];\nlet appliedFeatures = '';\n"
             "function refreshFeatures() {\n"
-            "    if (Features === null || grab === null || appliedFeatures === featureValues.join('')) return;\n"
+            "    const flags = featureValues.slice(0, 5).join('');\n"
+            "    if (Features === null || grab === null || appliedFeatures === flags) return;\n"
             "    applyFeatureSettings(featureValues, {Features, rotation, grab, borderless, tasks});\n"
-            "    appliedFeatures = featureValues.join('');\n"
+            "    appliedFeatures = flags;\n"
             "    log('SETTINGS', {curvature: featureValues[0], borderless: featureValues[1],\n"
-            "        rotation: featureValues[2], grab: featureValues[3]});\n}\n")
+            "        rotation: featureValues[2], grab: featureValues[3], ambient: featureValues[4]});\n}\n")
+    replace(agent, "            const home = !stopped && homeSpace();",
+            "            const home = !stopped && homeSpace();\n"
+            "            if (!stopped && ambient !== null) ambient.pulse(home && featureValues[4], featureValues.slice(5, 10));")
+    replace(agent, "            if (stopped && tasks.size === 0 &&",
+            "            if (stopped && tasks.size === 0 && (ambient === null || ambient.isStopped()) &&")
     replace(agent, "    try { if (rotation !== null) rotation.shutdown(); }",
+            "    try { if (ambient !== null) ambient.stop(); }\n"
+            "    catch (error) { log('AMBIENT_STOP_ERROR', {error: String(error)}); }\n"
             "    try { if (grab !== null) grab.stop(); }\n"
             "    catch (error) { log('GRAB_RESTORE_ERROR', {error: String(error)}); }\n"
             "    try { if (rotation !== null) rotation.shutdown(); }")
     replace(agent, "                Attachment.setRotationController(rotation);",
             "                Attachment.setRotationController(rotation);\n"
-            "                Features = factory.use('local.gxr.rotation.WindowFeatures');")
+            "                Features = factory.use('local.gxr.rotation.WindowFeatures');\n"
+            "                ambient = installAmbientPassthrough(Java, factory, () => repository, () => observer, log);")
     replace(agent, "                            installNative();",
             "                            grab = installGrabRotation(Java, rotation, permitted, nowMs);\n"
             "                            refreshFeatures();\n                            installNative();")
@@ -806,7 +817,11 @@ def integrate_audio_mixer(module: Path) -> None:
     replace(agent, "let homePins = null;", "let homePins = null;\nlet audioMixer = null;")
     replace(agent, "                            pinFactory = factory;",
             "                            pinFactory = factory;\n"
-            "                            audioMixer = installAudioMixer(Java, factory, log);")
+            "                            audioMixer = installAudioMixer(Java, factory, log, featureValues[10] !== false);")
+    replace(agent, "    const flags = featureValues.slice(0, 5).join('');",
+            "    const mixerEnabled = featureValues[10] !== false;\n"
+            "    if (audioMixer !== null) audioMixer.setEnabled(mixerEnabled);\n"
+            "    const flags = featureValues.slice(0, 5).join('');")
     replace(agent, "    try { if (homePins !== null) homePins.stop(); }",
             "    try { if (audioMixer !== null) audioMixer.stop(); }\n"
             "    catch (error) { log('AUDIO_MIXER_STOP_ERROR', {error: String(error)}); }\n"
@@ -819,7 +834,9 @@ def integrate_audio_mixer(module: Path) -> None:
     replace(module / "module.prop", "version=0.1.63-azj2-no-age-test", "version=0.1.64-azj2-audio-mixer")
     replace(module / "module.prop", "versionCode=164", "versionCode=165")
     with (module / "webroot/index.html").open("r+") as page:
-        contents = page.read().replace('    <section aria-labelledby="pins-heading">',
+        contents = page.read().replace('        <section class="ambient-tuning"',
+            '        <label><span><strong>App audio mixer</strong><small>Show app volume controls in the headset’s volume panel and apply saved app levels.</small></span><input type="checkbox" id="mixer"></label>\n'
+            '        <section class="ambient-tuning"').replace('    <section aria-labelledby="pins-heading">',
             '    <section aria-labelledby="audio-heading"><h2 id="audio-heading">App audio mixer · experimental</h2>\n'
             '      <p>Open the headset’s normal volume popup or expanded volume panel. App mixer adds 0–100% sliders for playing media apps, a bypass switch and Reset app volumes. Settings are remembered.</p>\n'
             '      <p class="hint">AudioTrack and MediaPlayer output only. Unsupported player types are labelled; master volume, calls, alarms and Android audio focus stay unchanged.</p>\n'
@@ -964,8 +981,8 @@ def integrate_passthrough_blend(module: Path) -> None:
     replace(agent, "quickSettings: quickSettings === null ? null : quickSettings.getDiagnostics(),",
             "quickSettings: quickSettings === null ? null : quickSettings.getDiagnostics(), "
             "passthroughBlend: passthroughBlend === null ? null : passthroughBlend.status(),")
-    replace(module / "module.prop", "version=0.1.71-azj2-grab-pose", "version=0.1.78-azj2-pill-hover")
-    replace(module / "module.prop", "versionCode=172", "versionCode=179")
+    replace(module / "module.prop", "version=0.1.71-azj2-grab-pose", "version=0.1.82-azj2-ambient-tuning")
+    replace(module / "module.prop", "versionCode=172", "versionCode=183")
     replace(module / "module.prop", "Window controls with opt-in immersive app pins",
             "Window controls with Home passthrough blending, opt-in immersive app pins")
 
@@ -1159,6 +1176,13 @@ def main() -> None:
                             "--java", str(args.java), "--ecj", str(args.ecj),
                             "--android-jar", str(args.android_jar)], check=True)
             subprocess.run([sys.executable, str(ROOT / "tests/window-feature-settings.test.py")], check=True)
+            ambient_classes = Path(temporary) / "ambient-classes"
+            subprocess.run([str(args.java), "-jar", str(args.ecj), "-source", "1.8", "-target", "1.8",
+                            "-proc:none", "-failOnWarning", "-d", str(ambient_classes),
+                            str(module / "android/local/gxr/ambient/GlowPixels.java"),
+                            str(ROOT / "tests/GlowPixelsTest.java")], check=True)
+            subprocess.run([str(args.java), "-cp", str(ambient_classes),
+                            "local.gxr.ambient.GlowPixelsTest"], check=True)
             subprocess.run([sys.executable, str(ROOT / "tests/curvature-boot-recovery.test.py"),
                             str(module)], check=True)
             subprocess.run([sys.executable, str(ROOT / "tests/curvature-restart.test.py"),
@@ -1251,7 +1275,7 @@ def main() -> None:
                         "--java", str(args.java), "--ecj", str(args.ecj), "--r8", str(args.r8),
                         "--android-jar", str(args.android_jar), "--cache", str(args.cache),
                         "--output", str(args.output), "--no-update-feed"], cwd=work, check=True)
-        version = ("0.1.78-azj2-pill-hover" if args.workspaces_host else
+        version = ("0.1.82-azj2-ambient-tuning" if args.workspaces_host else
                    "0.1.68-azj2-quick-controls" if args.quick_settings_gesture else
                    "0.1.64-azj2-audio-mixer" if args.audio_mixer else
                    "0.1.63-azj2-no-age-test" if args.no_startup_age else

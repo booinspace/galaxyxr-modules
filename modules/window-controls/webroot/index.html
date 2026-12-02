@@ -22,6 +22,17 @@
         <label><span><strong>Borderless windows</strong><small>Hide the white rim and resting pill. Point at the top to show the pill.</small></span><input type="checkbox" id="borderless"></label>
         <label><span><strong>Window rotation</strong><small>Pitch, yaw, roll and reset controls in each window’s menu.</small></span><input type="checkbox" id="rotation"></label>
         <label><span><strong>Rotate while grabbing</strong><small>Experimental: follow the grabbing hand’s full orientation, including roll. Sliders stay available when this is off.</small></span><input type="checkbox" id="grab"></label>
+        <label><span><strong>Ambient passthrough light</strong><small>Experimental. Colors from the focused app spill into passthrough around its window in Home Space.</small></span><input type="checkbox" id="ambient"></label>
+        <section class="ambient-tuning" aria-labelledby="ambient-tuning-title">
+          <h2 id="ambient-tuning-title">Ambient light tuning</h2>
+          <p class="hint">Focus the video first, then open these settings beside it. Use Apply settings to see changes live.</p>
+          <label><span><strong>Strength</strong><small>How visible the color is near the window.</small></span><span class="range"><input type="range" id="ambient-strength" min="0" max="100" value="28"><output id="ambient-strength-value" for="ambient-strength">28%</output></span></label>
+          <label><span><strong>Reach</strong><small>How far the color extends past the window.</small></span><span class="range"><input type="range" id="ambient-reach" min="10" max="80" value="32"><output id="ambient-reach-value" for="ambient-reach">32%</output></span></label>
+          <label><span><strong>Shadow lift</strong><small>Raise this for dark movies and games.</small></span><span class="range"><input type="range" id="ambient-lift" min="0" max="100" value="56"><output id="ambient-lift-value" for="ambient-lift">56%</output></span></label>
+          <label><span><strong>Black cutoff</strong><small>Raise this to ignore dim pixels and black bars.</small></span><span class="range"><input type="range" id="ambient-cutoff" min="0" max="64" value="4"><output id="ambient-cutoff-value" for="ambient-cutoff">4</output></span></label>
+          <label><span><strong>Color response</strong><small>Lower for smoother changes. Raise for faster tracking.</small></span><span class="range"><input type="range" id="ambient-response" min="10" max="100" value="63"><output id="ambient-response-value" for="ambient-response">63%</output></span></label>
+          <button type="button" id="reset-ambient">Reset ambient sliders</button>
+        </section>
       </fieldset>
       <button type="submit" id="save" disabled>Apply settings</button>
     </form>

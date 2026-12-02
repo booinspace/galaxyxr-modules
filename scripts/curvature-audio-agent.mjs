@@ -1,8 +1,9 @@
 /** Shares Window Controls' patched ART bridge and injector. */
-export function installAudioMixer(Java, factory, report) {
+export function installAudioMixer(Java, factory, report, initiallyEnabled = true) {
     let mixer = null;
     let stopping = false;
     let setupFailed = false;
+    let enabled = initiallyEnabled;
     const hooks = [];
     try {
         const Type = factory.use('local.gxr.audio.AudioMixer');
@@ -13,7 +14,7 @@ export function installAudioMixer(Java, factory, report) {
         const show = Popup.showH.overload('int', 'boolean', 'int');
         show.implementation = function (reason, locked, mode) {
             const result = show.call(this, reason, locked, mode);
-            if (!stopping) {
+            if (!stopping && enabled) {
                 try { mixer.attach(this.mDialog.value, false, this); }
                 catch (error) { report('AUDIO_MIXER_UI_ERROR', {error: String(error)}); }
             }
@@ -24,14 +25,14 @@ export function installAudioMixer(Java, factory, report) {
         const create = Expanded.onCreate.overload('android.os.Bundle');
         create.implementation = function (state) {
             const result = create.call(this, state);
-            if (!stopping) {
+            if (!stopping && enabled) {
                 try { mixer.attach(this, true, null); }
                 catch (error) { report('AUDIO_MIXER_UI_ERROR', {error: String(error)}); }
             }
             return result;
         };
         hooks.push(create);
-        mixer.start();
+        mixer.start(enabled);
         report('AUDIO_MIXER_READY', {panels: ['popup', 'expanded']});
     } catch (error) {
         setupFailed = true;
@@ -41,6 +42,12 @@ export function installAudioMixer(Java, factory, report) {
         report('AUDIO_MIXER_UNAVAILABLE', {error: String(error)});
     }
     return {
+        setEnabled(value) {
+            if (stopping || setupFailed || mixer === null || enabled === value) return;
+            enabled = value;
+            try { mixer.setControlsEnabled(value); }
+            catch (error) { report('AUDIO_MIXER_UI_ERROR', {error: String(error)}); }
+        },
         stop() {
             stopping = true;
             for (const hook of hooks) hook.implementation = null;

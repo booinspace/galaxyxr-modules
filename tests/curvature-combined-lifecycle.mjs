@@ -27,6 +27,7 @@ function session({homePinsUnavailable = false, passthroughRestored = true} = {})
     let homePinsPermission = () => false;
     let passthroughPulses = 0, passthroughStops = 0, passthroughAllowed = () => false;
     const rotationPulses = [];
+    const mixerSettings = [], ambientSettings = [];
     let rotationPins = [], pinIds = [], pinGrab = false, grabPermission = () => false;
     const grabPulses = [];
     const rotation = {
@@ -60,7 +61,8 @@ function session({homePinsUnavailable = false, passthroughRestored = true} = {})
     const context = {
         parseFeatureCommand, applyFeatureSettings,
         installWorkspaces: () => ({accept: () => false, pulse() {}, stop() {}, isStopped: () => true, status: () => ({})}),
-        installAudioMixer: () => ({stop() {}, isStopped: () => true, status: () => 'test'}),
+        installAudioMixer: () => ({setEnabled: value => mixerSettings.push(value),
+            stop() {}, isStopped: () => true, status: () => 'test'}),
         installPassthroughBlend: (_Java, _factory, allowed) => {
             passthroughAllowed = allowed;
             return {pulse() { passthroughPulses++; }, stop() { passthroughStops++; },
@@ -106,6 +108,8 @@ function session({homePinsUnavailable = false, passthroughRestored = true} = {})
         clearTimeout: timer => timers.delete(timer),
         setInterval(cb) { const timer = ++id; intervals.set(timer, cb); return timer; },
         clearInterval: timer => intervals.delete(timer),
+        installAmbientPassthrough() { return {pulse: (enabled, tuning) => ambientSettings.push([enabled, ...tuning]),
+            stop() {}, isStopped: () => true}; },
         installBorderless() {
             attached++;
             return {setEnabled() {}, pulse() { pulses++; }, stop() { stopRequests++; }, isStopped: () => restored};
@@ -113,7 +117,7 @@ function session({homePinsUnavailable = false, passthroughRestored = true} = {})
     };
     runInNewContext(source + '\ninstallNative = () => {}; nowMs = () => testNow(); this.pollAgent = poll;', context);
     return {context, timers, intervals, logs, attached: () => attached, pulses: () => pulses,
-        stopRequests: () => stopRequests, restored() { restored = true; }, rotationPulses,
+        stopRequests: () => stopRequests, restored() { restored = true; }, rotationPulses, mixerSettings, ambientSettings,
         rotationStops: () => rotationStops, restoreRotation() { rotationRestored = true; },
         rotationFailure() { rotationError = 'orientation update failed'; },
         leaveHome() { home = false; },
@@ -181,6 +185,19 @@ cancelled.restoreBoundary();
 cancelled.restoreHomePins();
 cancelled.context.pollAgent();
 assert.equal(cancelled.intervals.size, 0);
+
+if (source.includes('let audioMixer = null;')) {
+    const live = session();
+    await live.context.rpc.exports.init();
+    live.context.rpc.exports.onFridaStdin('features 1 1 1 0 1 45 50 80 6 35 0');
+    live.context.pollAgent();
+    assert.deepEqual(live.ambientSettings.at(-1), [true, 45, 50, 80, 6, 35]);
+    assert.equal(live.mixerSettings.at(-1), false);
+    live.context.rpc.exports.onFridaStdin('features 1 1 1 0 1 60 50 80 6 35 1');
+    live.context.pollAgent();
+    assert.deepEqual(live.ambientSettings.at(-1), [true, 60, 50, 80, 6, 35]);
+    assert.equal(live.mixerSettings.at(-1), true);
+}
 
 const running = session();
 await running.context.rpc.exports.init();

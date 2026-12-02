@@ -291,6 +291,27 @@ The [blend guide](../modules/quick-settings-gesture/README.md#passthrough-blend)
 covers the build and the remaining hardware check. The grab-pose fix is included;
 0.1.71 remains a separate candidate for testing that fix alone.
 
+### Ambient passthrough light
+
+In Window Controls settings, enable **Ambient passthrough light** and focus a
+floating app while Home Space passthrough is on. The border around the window
+takes on colors from the corresponding parts of the app and fades into the room.
+It follows the window as you move or turn it. The strength and size of the
+passthrough view outside that border stay the same.
+
+The effect samples small frames from the focused app in memory. Protected video
+can appear black to the sampler and won't contribute its colors. The effect is
+experimental and turns off when you leave Home Space or turn passthrough off.
+
+The Window Controls WebUI has sliders for **Strength**, **Reach**, **Shadow
+lift**, **Black cutoff**, and **Color response**. Focus a movie or game before
+opening the WebUI so you can preview the changes beside it. **Apply settings**
+saves the values and passes them to the running module.
+
+The **App audio mixer** switch controls whether the native volume panel shows
+the app mixer. Turning it off also bypasses saved app levels. Turning it back on
+restores those levels according to the mixer's own bypass switch.
+
 ## Installer size and diagnostic history
 
 KernelSU GXR checks the entire installed module against a 64 MiB limit before
