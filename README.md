@@ -20,9 +20,9 @@ and angle. Both roll directions and stopping while tilted are confirmed on AZJ2;
 read the [install and workspace guide](modules/saved-workspaces/README.md).
 Built packages and checksums are published through GitHub Releases. This
 repository tracks source, documentation, tests and build scripts.
-Current source builds Window Controls 0.1.78 with synchronized grab rotation,
-Home passthrough blending and a fully hidden caption pill until its top hover
-target is reached. Looking at window content leaves the pill hidden.
+Window Controls 0.1.82 adds ambient light around the focused app in Home Space
+passthrough. Adjust the glow and toggle the app audio mixer from **Action**.
+Settings apply live after the updated module starts. [Download Window Controls 0.1.82](https://github.com/booinspace/galaxyxr-modules/releases/tag/window-controls-v0.1.82-azj2).
 
 Window Controls now includes **hand positional rotation**: grab a window to
 move it and turn your hand to rotate it in pitch, yaw and roll. Action opens
